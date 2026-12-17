@@ -78,6 +78,42 @@ async def validate_provider(
     problems = []
     if duplicates:
         problems.append(f"duplicate IDs: {duplicates[:5]}")
+        # Fetch the raw source rows for duplicate ArcGIS IDs so we can tell
+        # whether the provider reuses an ID or our parser maps rows incorrectly.
+        if isinstance(provider, ArcGISOverflowProvider):
+            raw_ids = [site_id.split(":", 1)[1] for site_id in duplicates[:5]]
+            quoted_ids = ", ".join("'" + value.replace("'", "''") + "'" for value in raw_ids)
+            url = f"{provider.source.layer_url.rstrip('/')}/query"
+            try:
+                async with session.get(
+                    url,
+                    params={
+                        "where": f"Id IN ({quoted_ids})",
+                        "outFields": "*",
+                        "returnGeometry": "true",
+                        "f": "json",
+                    },
+                    timeout=REQUEST_TIMEOUT,
+                ) as response:
+                    response.raise_for_status()
+                    raw_payload = await response.json(content_type=None)
+                raw_features = raw_payload.get("features", [])
+                print(
+                    f"  Raw source rows for duplicate IDs: {len(raw_features)}",
+                    flush=True,
+                )
+                for feature in raw_features[:20]:
+                    print(
+                        f"    attributes={feature.get('attributes', {})!r}; "
+                        f"geometry={feature.get('geometry', {})!r}",
+                        flush=True,
+                    )
+            except Exception as err:
+                print(
+                    f"  Could not retrieve raw duplicate rows: "
+                    f"{type(err).__name__}: {err}",
+                    flush=True,
+                )
     if outside_uk:
         problems.append(
             "coordinates outside UK bounds: "
