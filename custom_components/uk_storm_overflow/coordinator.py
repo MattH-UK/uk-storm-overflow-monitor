@@ -150,4 +150,5 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
                 for key, state in self._provider_state.items()
             },
             "last_update": last_update,
+            "sites": sites,
         }
