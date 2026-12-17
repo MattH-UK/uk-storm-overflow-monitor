@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "UK Storm Overflow Monitor",
+        "description": "Monitor storm overflow activity across the UK.",
+        "data": {"enabled_providers": "Water companies"}
+      }
+    },
+    "abort": {
+      "already_configured": "UK Storm Overflow Monitor is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Providers",
+        "description": "Choose which water companies to include.",
+        "data": {"enabled_providers": "Water companies"}
+      }
+    }
+  }
+}
