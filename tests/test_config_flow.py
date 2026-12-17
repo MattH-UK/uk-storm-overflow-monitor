@@ -6,11 +6,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.uk_storm_overflow.config_flow import StormOverflowConfigFlow
-from custom_components.uk_storm_overflow.const import (
-    DEFAULT_ENABLED_PROVIDERS,
-    DOMAIN,
-)
+from custom_components.uk_storm_overflow.const import DOMAIN
 
 
 @pytest.mark.asyncio
@@ -48,23 +44,17 @@ async def test_user_flow_creates_one_national_entry(hass):
 @pytest.mark.asyncio
 async def test_user_flow_prevents_duplicate_entries(hass):
     """Only one national config entry is allowed."""
-    from homeassistant.config_entries import ConfigEntry
-
-    entry = ConfigEntry(
-        version=1,
-        domain=DOMAIN,
-        title="UK Storm Overflow Monitor",
-        data={},
-        options={"enabled_providers": list(DEFAULT_ENABLED_PROVIDERS)},
-        entry_id="existing-entry",
-        source=SOURCE_USER,
-        unique_id=None,
+    first = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
     )
-    hass.config_entries._entries[entry.entry_id] = entry
+    await hass.config_entries.flow.async_configure(
+        first["flow_id"],
+        user_input={"enabled_providers": ["severn_trent"]},
+    )
 
-    result = await hass.config_entries.flow.async_init(
+    second = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
 
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "already_configured"
+    assert second["type"] is FlowResultType.ABORT
+    assert second["reason"] == "already_configured"
