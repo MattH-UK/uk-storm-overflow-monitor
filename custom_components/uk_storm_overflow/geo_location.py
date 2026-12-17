@@ -1,11 +1,13 @@
-"""Geolocation events for active and recent storm overflow sites."""
+""""Geolocation events for active and recent storm overflow sites."""
 from __future__ import annotations
 
 from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
 
-from .const import DOMAIN, STATUS_ACTIVE, STATUS_RECENT
+from .const import DOMAIN, LABEL_OVERFLOW_MAP, STATUS_ACTIVE, STATUS_RECENT
 from .coordinator import StormOverflowCoordinator
 from .models import OverflowSite
 
@@ -30,20 +32,27 @@ class OverflowGeolocationEvent(GeolocationEvent):
     _attr_should_poll = False
 
     def __init__(self, hass: HomeAssistant, site: OverflowSite) -> None:
-        """Initialise a geolocation event."""
+        """Initialise the geolocation event."""
         self.hass = hass
         self._attr_unique_id = site.site_id
         self.update_from_site(site)
 
+    async def async_added_to_hass(self) -> None:
+        """Apply the opt-in Overflow Map label after registry creation."""
+        await super().async_added_to_hass()
+        _async_assign_overflow_map_label(self.hass, self.entity_id)
+
     def update_from_site(self, site: OverflowSite) -> None:
         """Refresh marker position and details from the latest provider record."""
-        # Keep map labels concise: show the individual site reference rather
-        # than repeating the water company abbreviation on every marker.
-        self._attr_name = site.name or site.site_id.rsplit(":", 1)[-1]
+        # Use the stable provider reference for every marker so the map has
+        # consistent, useful labels regardless of provider-supplied site names.
+        site_reference = site.site_id.rsplit(":", 1)[-1]
+        self._attr_name = site_reference
         self._attr_latitude = site.latitude
         self._attr_longitude = site.longitude
         self._attr_distance = 0
         self._site_attributes = {
+            "site_reference": site_reference,
             "provider": site.provider,
             "status": site.status,
             "status_raw": site.status_raw,
@@ -63,6 +72,28 @@ class OverflowGeolocationEvent(GeolocationEvent):
     def extra_state_attributes(self) -> dict:
         """Return useful site details for the map more-info panel."""
         return self._site_attributes
+
+
+@callback
+def _async_assign_overflow_map_label(hass: HomeAssistant, entity_id: str) -> None:
+    """Add the existing Overflow Map label without changing other labels.
+
+    Creating the label is intentionally left to the user. Its presence is the
+    opt-in for this integration to group its geolocation entities for popup use.
+    """
+    label = lr.async_get(hass).async_get_label_by_name(LABEL_OVERFLOW_MAP)
+    if label is None:
+        return
+
+    registry = er.async_get(hass)
+    if (entry := registry.async_get(entity_id)) is None:
+        return
+
+    if label.label_id not in entry.labels:
+        registry.async_update_entity(
+            entity_id,
+            labels=entry.labels | {label.label_id},
+        )
 
 
 class OverflowGeolocationManager:
