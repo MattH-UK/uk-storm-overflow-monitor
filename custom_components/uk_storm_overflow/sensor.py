@@ -53,3 +53,12 @@ class OverflowSummarySensor(CoordinatorEntity[StormOverflowCoordinator], SensorE
     @property
     def native_value(self) -> int:
         return int(self.coordinator.data.get(self._key, 0))
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        """Expose source health without creating one entity per provider."""
+        data = self.coordinator.data
+        return {
+            "last_update": data.get("last_update"),
+            "providers": data.get("providers", {}),
+        }
