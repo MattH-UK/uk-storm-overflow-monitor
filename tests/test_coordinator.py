@@ -143,3 +143,49 @@ async def test_provider_is_not_refetched_before_its_interval(hass):
 
     assert provider.calls == 0
     assert result["total_sites"] == 1
+
+
+@pytest.mark.asyncio
+async def test_all_provider_failures_do_not_report_available_zero_counts(hass):
+    coordinator = StormOverflowCoordinator(hass, ())
+    coordinator.providers = {"test": FakeProvider(error=RuntimeError("offline"))}
+    coordinator._provider_state = {
+        "test": {
+            "available": False,
+            "has_data": False,
+            "last_success": None,
+            "last_attempt": None,
+            "error": None,
+            "site_count": 0,
+        }
+    }
+
+    result = await coordinator._async_update_data()
+
+    assert result["total_sites"] == 0
+    assert result["providers"]["test"]["has_data"] is False
+    assert result["providers"]["test"]["available"] is False
+
+
+@pytest.mark.asyncio
+async def test_unknown_statuses_are_counted(hass):
+    coordinator = StormOverflowCoordinator(hass, ())
+    known = make_site("test:known")
+    unknown = make_site("test:unknown")
+    unknown.status = "unknown"
+    coordinator.providers = {"test": FakeProvider([known, unknown])}
+    coordinator._provider_state = {
+        "test": {
+            "available": False,
+            "has_data": False,
+            "last_success": None,
+            "last_attempt": None,
+            "error": None,
+            "site_count": 0,
+        }
+    }
+
+    result = await coordinator._async_update_data()
+
+    assert result["total_sites"] == 2
+    assert result["unknown"] == 1
