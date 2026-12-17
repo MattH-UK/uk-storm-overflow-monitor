@@ -37,7 +37,9 @@ class OverflowGeolocationEvent(GeolocationEvent):
 
     def update_from_site(self, site: OverflowSite) -> None:
         """Refresh marker position and details from the latest provider record."""
-        self._attr_name = f"{site.provider} · {site.name or site.site_id.rsplit(':', 1)[-1]}"
+        # Keep map labels concise: show the individual site reference rather
+        # than repeating the water company abbreviation on every marker.
+        self._attr_name = site.name or site.site_id.rsplit(":", 1)[-1]
         self._attr_latitude = site.latitude
         self._attr_longitude = site.longitude
         self._attr_distance = 0
