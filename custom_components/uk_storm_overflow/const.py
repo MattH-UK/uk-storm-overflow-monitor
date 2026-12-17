@@ -29,6 +29,7 @@ SUPPORTED_PROVIDER_KEYS = (
     "south_west_water",
     "southern_water",
     "northumbrian_water",
+    "welsh_water",
 )
 DEFAULT_ENABLED_PROVIDERS = SUPPORTED_PROVIDER_KEYS
 
