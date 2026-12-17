@@ -124,6 +124,14 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
                 site.status == STATUS_UNDER_INVESTIGATION for site in sites
             ),
             "no_data": sum(site.status == STATUS_NO_DATA for site in sites),
+            "unknown": sum(site.status not in {
+                STATUS_ACTIVE,
+                STATUS_RECENT,
+                STATUS_OFFLINE,
+                STATUS_UNDER_INVESTIGATION,
+                STATUS_NO_DATA,
+                "inactive",
+            } for site in sites),
         }
         return {
             **counts,
