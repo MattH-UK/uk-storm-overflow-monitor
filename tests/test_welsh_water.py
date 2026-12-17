@@ -81,7 +81,7 @@ def test_parse_feature_skips_records_without_provider_id(provider):
 
 def test_web_mercator_conversion():
     latitude, longitude = _web_mercator_to_wgs84(-445277.96, 6982997.92)
-    assert latitude == pytest.approx(52.9, abs=0.01)
+    assert latitude == pytest.approx(53.0, abs=0.01)
     assert longitude == pytest.approx(-4.0, abs=0.01)
     assert _web_mercator_to_wgs84("bad", "bad") == (None, None)
 
