@@ -4,7 +4,6 @@ from __future__ import annotations
 from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_registry import async_get as async_get_entity_registry
 
 from .const import DOMAIN, STATUS_ACTIVE, STATUS_RECENT
 from .coordinator import StormOverflowCoordinator
@@ -34,7 +33,6 @@ class OverflowGeolocationEvent(GeolocationEvent):
         """Initialise a geolocation event."""
         self.hass = hass
         self._attr_unique_id = site.site_id
-        self._attr_unit_of_measurement = hass.config.units.length_unit
         self.update_from_site(site)
 
     def update_from_site(self, site: OverflowSite) -> None:
@@ -42,7 +40,7 @@ class OverflowGeolocationEvent(GeolocationEvent):
         self._attr_name = f"{site.provider} · {site.name or site.site_id.rsplit(':', 1)[-1]}"
         self._attr_latitude = site.latitude
         self._attr_longitude = site.longitude
-        self._attr_distance = self.hass.config.distance(site.latitude, site.longitude)
+        self._attr_distance = 0
         self._site_attributes = {
             "provider": site.provider,
             "status": site.status,
@@ -110,9 +108,6 @@ class OverflowGeolocationManager:
             self.async_add_entities(new_entities)
 
     async def _remove_entity(self, entity: OverflowGeolocationEvent) -> None:
-        registry = async_get_entity_registry(self.hass)
-        if entity.entity_id:
-            registry.async_remove(entity.entity_id)
         await entity.async_remove(force_remove=True)
 
     @callback
