@@ -117,7 +117,7 @@ class ArcGISOverflowProvider(OverflowProvider):
         session = async_get_clientsession(self.hass)
         url = f"{self.source.layer_url.rstrip('/')}/query"
         offset = 0
-        sites: list[OverflowSite] = []
+        sites_by_id: dict[str, OverflowSite] = {}
 
         while True:
             params = {
@@ -142,8 +142,28 @@ class ArcGISOverflowProvider(OverflowProvider):
 
             for feature in features:
                 site = self._parse_site(feature.get("attributes") or {})
-                if site is not None:
-                    sites.append(site)
+                if site is None:
+                    continue
+                existing = sites_by_id.get(site.site_id)
+                if existing is None:
+                    sites_by_id[site.site_id] = site
+                elif existing == site:
+                    # Some public layers contain byte-for-byte duplicate site
+                    # rows with different internal OBJECTIDs. Count the real
+                    # provider site once, but make the source defect visible.
+                    _LOGGER.warning(
+                        "%s returned an identical duplicate for site %s; "
+                        "ignoring the duplicate row",
+                        self.name,
+                        site.site_id,
+                    )
+                else:
+                    # Never silently choose between conflicting records for
+                    # one stable provider ID: retain provider failure handling.
+                    raise ValueError(
+                        f"{self.name} returned conflicting records for "
+                        f"site ID {site.site_id}"
+                    )
 
             # Some ArcGIS layers set exceededTransferLimit even when the
             # returned page is shorter than the requested page size. Honour
@@ -154,7 +174,8 @@ class ArcGISOverflowProvider(OverflowProvider):
                 break
             offset += len(features)
 
-        _LOGGER.debug("Fetched %s sites from %s", len(sites), self.name)
+        sites = list(sites_by_id.values())
+        _LOGGER.debug("Fetched %s unique sites from %s", len(sites), self.name)
         return sites
 
     def _parse_site(self, attributes: dict[str, Any]) -> OverflowSite | None:
