@@ -6,8 +6,14 @@ Run outside pytest/Home Assistant's network-restricted test harness:
 from __future__ import annotations
 
 import asyncio
+import sys
 from collections import Counter
+from pathlib import Path
 from typing import Any
+
+# Allow direct execution from the repository root and from GitHub Actions.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT))
 
 import aiohttp
 
