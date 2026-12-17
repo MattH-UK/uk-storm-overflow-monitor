@@ -1,6 +1,7 @@
 """Coordinator for national and provider-level data."""
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timedelta, timezone
 import logging
 
@@ -49,6 +50,7 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
         self._provider_state: dict[str, dict] = {
             key: {
                 "available": False,
+                "has_data": False,
                 "last_success": None,
                 "last_attempt": None,
                 "error": None,
@@ -58,31 +60,40 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
         }
 
     async def _async_update_data(self) -> dict:
-        """Refresh only providers whose source-specific interval has elapsed."""
+        """Refresh due providers concurrently without coupling their failures."""
         now = datetime.now(timezone.utc)
+        due_providers = {
+            key: provider
+            for key, provider in self.providers.items()
+            if self._next_update.get(key) is None
+            or now >= self._next_update[key]
+        }
 
-        for key, provider in self.providers.items():
-            due = self._next_update.get(key)
-            if due is not None and now < due:
-                continue
+        for key in due_providers:
+            self._provider_state[key]["last_attempt"] = now
 
+        results = await asyncio.gather(
+            *(provider.async_fetch_sites() for provider in due_providers.values()),
+            return_exceptions=True,
+        )
+
+        for (key, provider), result in zip(due_providers.items(), results):
             state = self._provider_state[key]
-            state["last_attempt"] = now
-            try:
-                sites = await provider.async_fetch_sites()
-            except Exception as err:  # One source must never stop the others.
+            if isinstance(result, BaseException):
                 state["available"] = False
-                state["error"] = str(err)
-                _LOGGER.warning("Unable to refresh %s: %s", provider.name, err)
-                # Retry on the next coordinator tick, while retaining last data.
+                state["has_data"] = key in self._sites_by_provider
+                state["error"] = str(result)
+                # Retry failed providers at the next coordinator tick.
                 self._next_update[key] = now + MIN_UPDATE_INTERVAL
+                _LOGGER.warning("Unable to refresh %s: %s", provider.name, result)
                 continue
 
-            self._sites_by_provider[key] = sites
+            self._sites_by_provider[key] = result
             state["available"] = True
+            state["has_data"] = True
             state["last_success"] = now
             state["error"] = None
-            state["site_count"] = len(sites)
+            state["site_count"] = len(result)
             self._next_update[key] = now + provider.get_update_interval()
 
         all_sites = [
@@ -90,9 +101,16 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
             for provider_sites in self._sites_by_provider.values()
             for site in provider_sites
         ]
-        return self._build_summary(all_sites, now)
+        successful_updates = [
+            state["last_success"]
+            for state in self._provider_state.values()
+            if state["last_success"] is not None
+        ]
+        last_update = max(successful_updates).isoformat() if successful_updates else None
 
-    def _build_summary(self, sites: list[OverflowSite], now: datetime) -> dict:
+        return self._build_summary(all_sites, last_update)
+
+    def _build_summary(self, sites: list[OverflowSite], last_update: str | None) -> dict:
         """Build national totals and provider diagnostics from cached site data."""
         counts = {
             "total_sites": len(sites),
@@ -120,5 +138,5 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
                 }
                 for key, state in self._provider_state.items()
             },
-            "last_update": now.isoformat(),
+            "last_update": last_update,
         }
