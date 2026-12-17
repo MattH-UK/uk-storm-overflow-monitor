@@ -122,7 +122,9 @@ class WelshWaterProvider(OverflowProvider):
         geometry = feature.get("geometry") or {}
         x, y = geometry.get("x"), geometry.get("y")
         spatial_reference = geometry.get("spatialReference") or {}
-        wkid = spatial_reference.get("latestWkid", spatial_reference.get("wkid"))
+        # The request explicitly asks ArcGIS to return WGS84 coordinates;
+        # some responses omit the spatial reference from individual geometry.
+        wkid = spatial_reference.get("latestWkid", spatial_reference.get("wkid", 4326))
         latitude = longitude = None
         if x is not None and y is not None:
             if wkid in (4326, 4283):
