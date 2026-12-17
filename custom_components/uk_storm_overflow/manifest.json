@@ -1,0 +1,11 @@
+{
+  "domain": "uk_storm_overflow",
+  "name": "UK Storm Overflow Monitor",
+  "codeowners": ["@MattH-UK"],
+  "config_flow": true,
+  "documentation": "https://github.com/MattH-UK/uk-storm-overflow-monitor",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/MattH-UK/uk-storm-overflow-monitor/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
