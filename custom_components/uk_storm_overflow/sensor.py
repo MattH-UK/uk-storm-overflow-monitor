@@ -18,6 +18,7 @@ SENSORS = {
     "offline": ("Offline monitors", "mdi:access-point-off"),
     "under_investigation": ("Sites under investigation", "mdi:magnify"),
     "no_data": ("Sites with no data", "mdi:database-off"),
+    "unknown": ("Sites with unknown status", "mdi:help-circle-outline"),
 }
 
 
@@ -48,6 +49,14 @@ class OverflowSummarySensor(CoordinatorEntity[StormOverflowCoordinator], SensorE
             identifiers={(DOMAIN, "national_summary")},
             name=NAME,
             manufacturer=NAME,
+        )
+
+    @property
+    def available(self) -> bool:
+        """Do not report zero counts until at least one provider has supplied data."""
+        return any(
+            provider.get("has_data", False)
+            for provider in self.coordinator.data.get("providers", {}).values()
         )
 
     @property
