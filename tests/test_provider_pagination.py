@@ -68,6 +68,60 @@ async def test_arcgis_fetch_continues_when_short_page_exceeds_transfer_limit(mon
     assert session.params_seen[0]["resultOffset"] == 0
     assert session.params_seen[1]["resultOffset"] == 2
 
+@pytest.mark.asyncio
+async def test_arcgis_fetch_deduplicates_identical_provider_rows(monkeypatch):
+    duplicate_attributes = {
+        "Id": "AWS00528",
+        "Status": 0,
+        "Latitude": 53.599135,
+        "Longitude": -0.06300362,
+        "LastUpdated": 1797493564839,
+    }
+    session = FakeSession([
+        {
+            "features": [
+                {"attributes": {**duplicate_attributes, "ObjectId": 966}},
+                {"attributes": {**duplicate_attributes, "ObjectId": 967}},
+            ],
+            "exceededTransferLimit": False,
+        }
+    ])
+    monkeypatch.setattr(arcgis, "async_get_clientsession", lambda hass: session)
+    provider = arcgis.ArcGISOverflowProvider.__new__(arcgis.ArcGISOverflowProvider)
+    provider.hass = MagicMock()
+    provider.source = next(
+        source for source in arcgis.ARCGIS_SOURCES if source.key == "anglian_water"
+    )
+    provider.key = provider.source.key
+    provider.name = provider.source.name
+
+    sites = await provider.async_fetch_sites()
+
+    assert len(sites) == 1
+    assert sites[0].site_id == "anglian_water:AWS00528"
+
+
+@pytest.mark.asyncio
+async def test_arcgis_fetch_rejects_conflicting_duplicate_provider_rows(monkeypatch):
+    session = FakeSession([
+        {
+            "features": [
+                {"attributes": {"Id": "DUP1", "Status": 0}},
+                {"attributes": {"Id": "DUP1", "Status": 1}},
+            ],
+            "exceededTransferLimit": False,
+        }
+    ])
+    monkeypatch.setattr(arcgis, "async_get_clientsession", lambda hass: session)
+    provider = arcgis.ArcGISOverflowProvider.__new__(arcgis.ArcGISOverflowProvider)
+    provider.hass = MagicMock()
+    provider.source = arcgis.ARCGIS_SOURCES[0]
+    provider.key = provider.source.key
+    provider.name = provider.source.name
+
+    with pytest.raises(ValueError, match="conflicting records"):
+        await provider.async_fetch_sites()
+
 
 @pytest.mark.asyncio
 async def test_welsh_water_fetch_continues_when_short_page_exceeds_transfer_limit(monkeypatch):
