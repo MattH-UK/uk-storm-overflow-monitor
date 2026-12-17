@@ -16,7 +16,10 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up from a config entry."""
-    coordinator = StormOverflowCoordinator(hass)
+    enabled_providers = entry.options.get(
+        "enabled_providers", entry.data.get("enabled_providers", ())
+    )
+    coordinator = StormOverflowCoordinator(hass, enabled_providers)
     await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = coordinator
