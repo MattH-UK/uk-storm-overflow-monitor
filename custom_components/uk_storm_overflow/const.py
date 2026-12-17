@@ -19,7 +19,18 @@ PROVIDERS = {
     "welsh_water": "Dŵr Cymru Welsh Water",
     "scottish_water": "Scottish Water",
 }
-DEFAULT_ENABLED_PROVIDERS = tuple(PROVIDERS)
+SUPPORTED_PROVIDER_KEYS = (
+    "yorkshire_water",
+    "severn_trent",
+    "anglian_water",
+    "wessex_water",
+    "united_utilities",
+    "thames_water",
+    "south_west_water",
+    "southern_water",
+    "northumbrian_water",
+)
+DEFAULT_ENABLED_PROVIDERS = SUPPORTED_PROVIDER_KEYS
 
 STATUS_ACTIVE = "active"
 STATUS_INACTIVE = "inactive"
