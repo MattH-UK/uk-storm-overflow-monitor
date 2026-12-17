@@ -79,7 +79,7 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
 
         for (key, provider), result in zip(due_providers.items(), results):
             state = self._provider_state[key]
-            if isinstance(result, BaseException):
+            if isinstance(result, Exception):
                 state["available"] = False
                 state["has_data"] = key in self._sites_by_provider
                 state["error"] = str(result)
