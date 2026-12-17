@@ -28,4 +28,4 @@ jobs:
           python -m pip install -r requirements_test.txt
 
       - name: Validate all live providers
-        run: python -m pytest -m live tests/test_live_providers.py -v -s
+        run: python scripts/validate_live_providers.py
