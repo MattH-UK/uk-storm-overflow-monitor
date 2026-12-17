@@ -178,8 +178,8 @@ class ArcGISOverflowProvider(OverflowProvider):
             status_updated_at=_parse_datetime(_get(fields, "StatusStart", "statusStart")),
             last_updated=_parse_datetime(_get(fields, "LastUpdated", "lastUpdated")),
             receiving_water=_get(fields, "ReceivingWaterCourse", "receivingWaterCourse"),
-            current_event_start=_parse_datetime(_get(fields, "LatestEventStart", "latestEventStart")),
-            current_event_end=_parse_datetime(_get(fields, "LatestEventEnd", "latestEventEnd")),
+            latest_event_start=_parse_datetime(_get(fields, "LatestEventStart", "latestEventStart")),
+            latest_event_end=_parse_datetime(_get(fields, "LatestEventEnd", "latestEventEnd")),
             extra={"company": _get(fields, "Company", "company")},
         )
 
