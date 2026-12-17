@@ -79,6 +79,8 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
 
         for (key, provider), result in zip(due_providers.items(), results):
             state = self._provider_state[key]
+            if isinstance(result, asyncio.CancelledError):
+                raise result
             if isinstance(result, Exception):
                 state["available"] = False
                 state["has_data"] = key in self._sites_by_provider
@@ -88,13 +90,14 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
                 _LOGGER.warning("Unable to refresh %s: %s", provider.name, result)
                 continue
 
+            completed_at = datetime.now(timezone.utc)
             self._sites_by_provider[key] = result
             state["available"] = True
             state["has_data"] = True
-            state["last_success"] = now
+            state["last_success"] = completed_at
             state["error"] = None
             state["site_count"] = len(result)
-            self._next_update[key] = now + provider.get_update_interval()
+            self._next_update[key] = completed_at + provider.get_update_interval()
 
         all_sites = [
             site
