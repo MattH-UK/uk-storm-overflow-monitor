@@ -17,6 +17,7 @@ from .const import (
 )
 from .models import OverflowSite
 from .providers.arcgis import create_arcgis_providers
+from .providers.welsh_water import WelshWaterProvider
 
 _LOGGER = logging.getLogger(__name__)
 MIN_UPDATE_INTERVAL = timedelta(minutes=2)
@@ -34,10 +35,11 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
             name=DOMAIN,
             update_interval=MIN_UPDATE_INTERVAL,
         )
-        all_arcgis = create_arcgis_providers(hass)
+        all_providers = create_arcgis_providers(hass)
+        all_providers[WelshWaterProvider.key] = WelshWaterProvider(hass)
         self.providers = {
             key: provider
-            for key, provider in all_arcgis.items()
+            for key, provider in all_providers.items()
             if key in enabled_providers
         }
         self._sites_by_provider: dict[str, list[OverflowSite]] = {}
