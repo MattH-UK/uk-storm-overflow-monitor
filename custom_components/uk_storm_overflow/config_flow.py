@@ -5,8 +5,27 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .const import CONF_ENABLED_PROVIDERS, DEFAULT_ENABLED_PROVIDERS, DOMAIN, PROVIDERS
+
+
+def _provider_schema(default: list[str]) -> vol.Schema:
+    """Build a Home Assistant-serialisable provider selector."""
+    return vol.Schema(
+        {
+            vol.Required(CONF_ENABLED_PROVIDERS, default=default): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        {"value": provider_id, "label": provider_name}
+                        for provider_id, provider_name in PROVIDERS.items()
+                    ],
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            )
+        }
+    )
 
 
 class StormOverflowConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -18,17 +37,21 @@ class StormOverflowConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if self._async_current_entries():
             return self.async_abort(reason="already_configured")
         if user_input is not None:
+            if not user_input[CONF_ENABLED_PROVIDERS]:
+                return self.async_show_form(
+                    step_id="user",
+                    data_schema=_provider_schema(list(DEFAULT_ENABLED_PROVIDERS)),
+                    errors={"base": "select_at_least_one"},
+                )
             return self.async_create_entry(
                 title="UK Storm Overflow Monitor",
                 data={},
                 options={CONF_ENABLED_PROVIDERS: user_input[CONF_ENABLED_PROVIDERS]},
             )
-        schema = vol.Schema({
-            vol.Optional(
-                CONF_ENABLED_PROVIDERS, default=list(DEFAULT_ENABLED_PROVIDERS)
-            ): vol.All([vol.In(list(PROVIDERS))], vol.Length(min=1))
-        })
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=_provider_schema(list(DEFAULT_ENABLED_PROVIDERS)),
+        )
 
     @staticmethod
     @callback
@@ -41,15 +64,22 @@ class StormOverflowOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input=None):
         if user_input is not None:
+            if not user_input[CONF_ENABLED_PROVIDERS]:
+                return self.async_show_form(
+                    step_id="init",
+                    data_schema=_provider_schema(
+                        self.config_entry.options.get(
+                            CONF_ENABLED_PROVIDERS, list(DEFAULT_ENABLED_PROVIDERS)
+                        )
+                    ),
+                    errors={"base": "select_at_least_one"},
+                )
             return self.async_create_entry(
                 title="", data={CONF_ENABLED_PROVIDERS: user_input[CONF_ENABLED_PROVIDERS]}
             )
         current = self.config_entry.options.get(
             CONF_ENABLED_PROVIDERS, list(DEFAULT_ENABLED_PROVIDERS)
         )
-        schema = vol.Schema({
-            vol.Optional(CONF_ENABLED_PROVIDERS, default=current): vol.All(
-                [vol.In(list(PROVIDERS))], vol.Length(min=1)
-            )
-        })
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(
+            step_id="init", data_schema=_provider_schema(current)
+        )
