@@ -1,11 +1,10 @@
 """Tests for national summary sensors."""
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-
-from homeassistant.config_entries import ConfigEntry
 
 from custom_components.uk_storm_overflow.const import DOMAIN
 from custom_components.uk_storm_overflow.sensor import async_setup_entry
@@ -14,16 +13,7 @@ from custom_components.uk_storm_overflow.sensor import async_setup_entry
 @pytest.mark.asyncio
 async def test_sensor_platform_creates_all_summary_entities(hass):
     """The platform creates the seven national summary sensors."""
-    entry = ConfigEntry(
-        version=1,
-        domain=DOMAIN,
-        title="UK Storm Overflow Monitor",
-        data={},
-        options={},
-        entry_id="test-entry",
-        source="user",
-        unique_id=None,
-    )
+    entry = SimpleNamespace(entry_id="test-entry")
     coordinator = MagicMock()
     coordinator.data = {
         "total_sites": 100,
@@ -47,9 +37,7 @@ async def test_sensor_platform_creates_all_summary_entities(hass):
     assert by_unique_id["uk_storm_overflow_active"].native_value == 4
     assert by_unique_id["uk_storm_overflow_recent"].native_value == 2
     assert by_unique_id["uk_storm_overflow_offline"].native_value == 3
-    assert (
-        by_unique_id["uk_storm_overflow_under_investigation"].native_value == 1
-    )
+    assert by_unique_id["uk_storm_overflow_under_investigation"].native_value == 1
     assert by_unique_id["uk_storm_overflow_no_data"].native_value == 5
     assert by_unique_id["uk_storm_overflow_unknown"].native_value == 6
 
@@ -57,16 +45,7 @@ async def test_sensor_platform_creates_all_summary_entities(hass):
 @pytest.mark.asyncio
 async def test_summary_sensors_unavailable_until_provider_has_data(hass):
     """Zero counts must not look like confirmed data before a first success."""
-    entry = ConfigEntry(
-        version=1,
-        domain=DOMAIN,
-        title="UK Storm Overflow Monitor",
-        data={},
-        options={},
-        entry_id="test-entry",
-        source="user",
-        unique_id=None,
-    )
+    entry = SimpleNamespace(entry_id="test-entry")
     coordinator = MagicMock()
     coordinator.data = {
         "providers": {"severn_trent": {"has_data": False, "available": False}}
