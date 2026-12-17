@@ -3,7 +3,7 @@ from homeassistant.const import Platform
 
 DOMAIN = "uk_storm_overflow"
 NAME = "UK Storm Overflow Monitor"
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.GEO_LOCATION]
 CONF_ENABLED_PROVIDERS = "enabled_providers"
 
 PROVIDERS = {
