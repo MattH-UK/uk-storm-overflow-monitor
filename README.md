@@ -1,5 +1,8 @@
 # UK Storm Overflow Monitor
 
+**Codename: T.I.A. — The Turd Intelligence Agency**  
+*Monitoring the nation's movements, one overflow at a time.* 💩🇬🇧
+
 A Home Assistant custom integration for monitoring publicly available storm overflow activity from UK water companies.
 
 > **Early development:** This integration is not yet functional. Provider API clients, parsing, source attribution and tests are still being implemented. Do not rely on it for safety, bathing-water or pollution decisions.
