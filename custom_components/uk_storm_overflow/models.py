@@ -8,7 +8,12 @@ from typing import Any
 
 @dataclass(slots=True)
 class OverflowSite:
-    """Normalised site record; provider-specific values remain in extra."""
+    """Normalised site record; provider-specific values remain in extra.
+
+    Event timestamps describe the latest event reported by the provider. They
+    are not assumed to represent an active discharge unless the source status
+    independently indicates that.
+    """
 
     site_id: str
     provider: str
@@ -20,8 +25,8 @@ class OverflowSite:
     status_updated_at: datetime | None = None
     last_updated: datetime | None = None
     receiving_water: str | None = None
-    current_event_start: datetime | None = None
-    current_event_end: datetime | None = None
+    latest_event_start: datetime | None = None
+    latest_event_end: datetime | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
 
