@@ -145,7 +145,12 @@ class ArcGISOverflowProvider(OverflowProvider):
                 if site is not None:
                     sites.append(site)
 
-            if len(features) < PAGE_SIZE:
+            # Some ArcGIS layers set exceededTransferLimit even when the
+            # returned page is shorter than the requested page size. Honour
+            # that flag rather than silently truncating the national dataset.
+            if not payload.get("exceededTransferLimit") and len(features) < PAGE_SIZE:
+                break
+            if not features:
                 break
             offset += len(features)
 
