@@ -1,0 +1,743 @@
+title: T.I.A. Control Room
+path: tia-control-room
+icon: mdi:water-alert
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: National Overview
+        heading_style: title
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_monitored_sites
+        name: Monitored Sites
+        icon: mdi:map-marker-multiple
+        color: blue
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_active_overflows
+        name: Active Overflows
+        icon: mdi:water-alert
+        color: red
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_recent_overflows
+        name: Recent Overflows
+        icon: mdi:history
+        color: orange
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_offline_monitors
+        name: Offline Monitors
+        icon: mdi:access-point-off
+        color: grey
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_sites_under_investigation
+        name: Under Investigation
+        icon: mdi:magnify
+        color: purple
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_sites_with_no_data
+        name: Sites With No Data
+        icon: mdi:database-off
+        color: blue-grey
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_sites_with_unknown_status
+        name: Unknown Status
+        icon: mdi:help-circle-outline
+        color: grey
+  - type: grid
+    cards:
+      - type: heading
+        heading: Network Health
+        heading_style: title
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_healthy_providers
+        name: Healthy Connections
+        icon: mdi:check-network
+        color: green
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_unavailable_providers
+        name: Unavailable Connections
+        icon: mdi:alert-network
+        color: red
+      - type: tile
+        entity: sensor.uk_storm_overflow_monitor_oldest_provider_data_age
+        name: Oldest Provider Data
+        icon: mdi:clock-alert-outline
+        color: orange
+  - type: grid
+    cards:
+      - type: heading
+        heading: Data Freshness
+        heading_style: title
+      - type: entities
+        show_header_toggle: false
+        state_color: true
+        entities:
+          - entity: sensor.uk_storm_overflow_monitor_last_national_update
+            name: Last National Update
+          - entity: sensor.uk_storm_overflow_monitor_oldest_provider_data_age
+            name: Oldest Provider Data
+          - entity: sensor.uk_storm_overflow_monitor_healthy_providers
+            name: Healthy Connections
+          - entity: sensor.uk_storm_overflow_monitor_unavailable_providers
+            name: Failed Connections
+  - type: grid
+    column_span: 3
+    cards:
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: sensor.uk_storm_overflow_monitor_unavailable_providers
+            above: 0
+        card:
+          type: markdown
+          content: >
+            ## ⚠️ Water Company Connection Alerts
+
+
+            {% set providers =
+            state_attr('sensor.uk_storm_overflow_monitor_healthy_providers',
+            'providers') or {} %}
+
+            {% set ns = namespace(failed=0) %}
+
+            {% for company, p in providers.items() %}
+              {% if not p.available or not p.has_data %}
+                {% set ns.failed = ns.failed + 1 %}
+              {% endif %}
+            {% endfor %}
+
+            **{{ ns.failed }} provider connection(s) need attention.**
+
+
+            {% for company, p in providers.items() %}
+              {% if not p.available or not p.has_data %}
+                - 🔴 **{{ company | replace('_', ' ') | title }}** — {% if not p.available %}Connection unavailable{% else %}No data received{% endif %}
+              {% endif %}
+            {% endfor %}
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
+        heading: Supplier Intelligence
+        heading_style: title
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: input_select.water_company
+            name: Select Water Company
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Yorkshire Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Yorkshire Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+            cluster: false
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Yorkshire Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Severn Trent
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Severn Trent - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+            cluster: false
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Severn Trent Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Anglian Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Anglian Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Anglian Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Wessex Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Wessex Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Wessex Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: United Utilities
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: United Utilities - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: United Utilities
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Thames Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Thames Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Thames Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: South West Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: South West Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: South West Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Southern Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Southern Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Southern Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Northumbrian Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Northumbrian Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Northumbrian Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Welsh Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Welsh Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Welsh Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: conditional
+        conditions:
+          - entity: input_select.water_company
+            state: Scottish Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: map
+            title: Scottish Water - Active Overflows
+            hours_to_show: 24
+            auto_fit: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Scottish Water
+                options:
+                  label_mode: icon
+                  color: red
+          sort:
+            method: name
+          show_empty: false
+      - type: markdown
+        content: >
+
+          {% set selected = states('input_select.water_company') %}
+
+          {% set national = selected in ['unknown', 'unavailable', 'Select
+          Supplier', 'Select a supplier'] %}
+
+
+          {% if national %}
+
+          ## National Intelligence Overview
+
+
+          ### UK-wide activity
+
+
+          | Metric | Result |
+
+          |---|---:|
+
+          | 🔴 Active overflows | **{{
+          states('sensor.uk_storm_overflow_monitor_active_overflows') }}** |
+
+          | 🟠 Recent overflows | **{{
+          states('sensor.uk_storm_overflow_monitor_recent_overflows') }}** |
+
+          | 📡 Monitored sites | **{{
+          states('sensor.uk_storm_overflow_monitor_monitored_sites') }}** |
+
+          | ⚫ Offline monitors | **{{
+          states('sensor.uk_storm_overflow_monitor_offline_monitors') }}** |
+
+          | 🟢 Healthy providers | **{{
+          states('sensor.uk_storm_overflow_monitor_healthy_providers') }} / 11**
+          |
+
+          | 🔴 Unavailable providers | **{{
+          states('sensor.uk_storm_overflow_monitor_unavailable_providers') }}**
+          |
+
+
+          ### Network status
+
+
+          {% if states('sensor.uk_storm_overflow_monitor_unavailable_providers')
+          | int(0) == 0 %}
+
+          🟢 **All water company connections operational**
+
+          {% else %}
+
+          🔴 **Some water company connections are unavailable**
+
+          {% endif %}
+
+
+          **Last national update:**  
+
+          {{ states('sensor.uk_storm_overflow_monitor_last_national_update') }}
+
+
+          <ha-alert alert-type="info">Select a water company to explore its
+          individual overflow map and intelligence.</ha-alert>
+
+
+          {% else %}
+
+          {% set provider = 'Severn Trent Water' if selected == 'Severn Trent'
+          else selected %}
+
+          {% set provider_key = selected | lower | replace(' ', '_') %}
+
+          {% set providers =
+          state_attr('sensor.uk_storm_overflow_monitor_healthy_providers',
+          'providers') or {} %}
+
+          {% set p = providers.get(provider_key, {}) %}
+
+
+          {% set ns = namespace(
+            incidents=[],
+            active=[],
+            recent=[],
+            last24=0,
+            longest=none,
+            longest_start=as_timestamp(now()),
+            newest=none,
+            newest_start=0,
+            longest_recent=none,
+            longest_recent_duration=0,
+            under1=0,
+            between1and6=0,
+            between6and24=0,
+            over24=0
+          ) %}
+
+
+          {% set cutoff = as_timestamp(now()) - 86400 %}
+
+
+          {% for incident in states.geo_location %}
+            {% if state_attr(incident.entity_id, 'provider') == provider %}
+              {% set ns.incidents = ns.incidents + [incident] %}
+              {% set status = state_attr(incident.entity_id, 'status') %}
+              {% set started = state_attr(incident.entity_id, 'latest_event_start') %}
+              {% set ended = state_attr(incident.entity_id, 'latest_event_end') %}
+              {% set started_ts = as_timestamp(started, 0) if started else 0 %}
+              {% set ended_ts = as_timestamp(ended, 0) if ended else 0 %}
+
+              {% if started_ts >= cutoff and started_ts > 0 %}
+                {% set ns.last24 = ns.last24 + 1 %}
+              {% endif %}
+
+              {% if status == 'active' %}
+                {% set ns.active = ns.active + [incident] %}
+                {% set duration = (as_timestamp(now()) - started_ts) | int if started_ts > 0 else 0 %}
+
+                {% if started_ts > 0 and started_ts < ns.longest_start %}
+                  {% set ns.longest = incident %}
+                  {% set ns.longest_start = started_ts %}
+                {% endif %}
+
+                {% if started_ts > ns.newest_start %}
+                  {% set ns.newest = incident %}
+                  {% set ns.newest_start = started_ts %}
+                {% endif %}
+
+                {% if duration < 3600 %}
+                  {% set ns.under1 = ns.under1 + 1 %}
+                {% elif duration < 21600 %}
+                  {% set ns.between1and6 = ns.between1and6 + 1 %}
+                {% elif duration < 86400 %}
+                  {% set ns.between6and24 = ns.between6and24 + 1 %}
+                {% else %}
+                  {% set ns.over24 = ns.over24 + 1 %}
+                {% endif %}
+
+              {% elif status == 'recent' %}
+                {% set ns.recent = ns.recent + [incident] %}
+
+                {% if started_ts > 0 and ended_ts >= started_ts %}
+                  {% set recent_duration = ended_ts - started_ts %}
+                  {% if recent_duration > ns.longest_recent_duration %}
+                    {% set ns.longest_recent = incident %}
+                    {% set ns.longest_recent_duration = recent_duration %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+
+          ## {{ selected }} Overview
+
+
+          ### Current activity
+
+
+          | Metric | Result |
+
+          |---|---:|
+
+          | 🔴 Active overflows | **{{ ns.active | count }}** |
+
+          | 🕒 Event starts in last 24h | **{{ ns.last24 }}** |
+
+          | 🟠 Recent incidents | **{{ ns.recent | count }}** |
+
+          | 📡 Monitored sites | **{{ p.get('site_count', '—') }}** |
+
+          | ⚫ Offline monitors | **Not available per supplier** |
+
+
+          ### Provider connection
+
+
+          {% if p.get('available', false) and p.get('has_data', false) %}
+
+          🟢 **Online**
+
+          {% else %}
+
+          🔴 **Unavailable**
+
+          {% endif %}
+
+
+          **Last successful update:**
+
+
+          {% if p.get('last_success') %}
+
+          {{ as_timestamp(p.get('last_success')) | timestamp_custom('%d %b %Y at
+          %H:%M', true) }}
+
+          {% else %}
+
+          Not available
+
+          {% endif %}
+
+
+          ### Longest-running active overflow
+
+
+          {% if ns.longest %}
+
+          **{{ state_attr(ns.longest.entity_id, 'site_reference') or
+          state_attr(ns.longest.entity_id, 'friendly_name') }}**
+
+
+          💧 Receiving water: {{ state_attr(ns.longest.entity_id,
+          'receiving_water') or 'Not available' }}
+
+
+          Started: {{ state_attr(ns.longest.entity_id, 'latest_event_start') or
+          'Not available' }}
+
+
+          {% set duration = (as_timestamp(now()) - ns.longest_start) | int %}
+
+          Duration: **{{ duration // 86400 }} days {{ (duration % 86400) // 3600
+          }} hours**
+
+          {% else %}
+
+          No active overflows currently reported.
+
+          {% endif %}
+
+
+          ### Newest active overflow
+
+
+          {% if ns.newest %}
+
+          **{{ state_attr(ns.newest.entity_id, 'site_reference') or
+          state_attr(ns.newest.entity_id, 'friendly_name') }}**
+
+
+          💧 Receiving water: {{ state_attr(ns.newest.entity_id,
+          'receiving_water') or 'Not available' }}
+
+
+          Started: {{ state_attr(ns.newest.entity_id, 'latest_event_start') }}
+
+
+          {% else %}
+
+          No active overflows currently reported.
+
+          {% endif %}
+
+
+          ### Longest-running recent overflow
+
+
+          {% if ns.longest_recent %}
+
+          **{{ state_attr(ns.longest_recent.entity_id, 'site_reference') or
+          state_attr(ns.longest_recent.entity_id, 'friendly_name') }}**
+
+
+          💧 Receiving water: {{ state_attr(ns.longest_recent.entity_id,
+          'receiving_water') or 'Not available' }}
+
+
+          Started: {{ state_attr(ns.longest_recent.entity_id,
+          'latest_event_start') }}
+
+
+          Ended: {{ state_attr(ns.longest_recent.entity_id, 'latest_event_end')
+          }}
+
+
+          Duration: **{{ ns.longest_recent_duration // 3600 }} hours {{
+          (ns.longest_recent_duration % 3600) // 60 }} minutes**
+
+
+          {% else %}
+
+          No recent incident duration data available.
+
+          {% endif %}
+
+
+          ### Active incident duration breakdown
+
+
+          | Duration | Incidents |
+
+          |---|---:|
+
+          | 🟢 Under 1 hour | **{{ ns.under1 }}** |
+
+          | 🟡 1–6 hours | **{{ ns.between1and6 }}** |
+
+          | 🟠 6–24 hours | **{{ ns.between6and24 }}** |
+
+          | 🔴 Over 24 hours | **{{ ns.over24 }}** |
+
+
+          {% endif %}
+cards:
+  - type: custom:popup-card
+    target:
+      label_id: overflow_map
+    title: Overflow Map | Incident Report
+    size: wide
+    card:
+      type: vertical-stack
+      cards:
+        - type: markdown
+          content: >-
+            {% set site = 'more_info.entityId' %} {% set status =
+            state_attr(site, 'status') or 'unknown' %} {% set ref =
+            state_attr(site, 'site_reference') or 'Site reference unavailable'
+            %} {% set water = state_attr(site, 'receiving_water') or 'Not
+            reported' %} {% set started = state_attr(site, 'latest_event_start')
+            %} {% set ended = state_attr(site, 'latest_event_end') %} {% set
+            started_ts = as_timestamp(started, 0) if started else 0 %} {% set
+            duration = (as_timestamp(now()) - started_ts) | int if started_ts >
+            0 and status == 'active' else 0 %} # {{ ref }} {% if status ==
+            'active' %} <ha-alert alert-type="warning">🔴 **ACTIVE OVERFLOW** —
+            Discharge currently reported</ha-alert> {% elif status == 'recent'
+            %} <ha-alert alert-type="info">🟠 **RECENT OVERFLOW** — Discharge
+            has ended</ha-alert> {% else %} <ha-alert alert-type="info">⚪
+            **STATUS: {{ status | upper }}**</ha-alert> {% endif %}
+
+            **Receiving water:** {{ water }}
+
+            **Event started:** {{ as_datetime(started).strftime('%d %b %Y at
+            %H:%M') if started else 'Not available' }}
+
+            {% if status == 'active' and started_ts > 0 %} **Time active:** {{
+            duration // 86400 }} days, {{ (duration % 86400) // 3600 }} hours,
+            {{ (duration % 3600) // 60 }} minutes {% else %} **Event ended:** {{
+            as_datetime(ended).strftime('%d %b %Y at %H:%M') if ended else 'Not
+            available' }} {% endif %}
+        - type: entities
+          title: Incident Details
+          show_header_toggle: false
+          entities:
+            - type: attribute
+              entity: more_info.entityId
+              attribute: provider
+              name: Water Company
+            - type: attribute
+              entity: more_info.entityId
+              attribute: site_reference
+              name: Site Reference
+            - type: attribute
+              entity: more_info.entityId
+              attribute: receiving_water
+              name: Receiving Water
+            - type: attribute
+              entity: more_info.entityId
+              attribute: status_updated_at
+              name: Last Status Update
