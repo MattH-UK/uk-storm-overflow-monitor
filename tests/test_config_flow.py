@@ -11,19 +11,35 @@ from custom_components.uk_storm_overflow.const import DOMAIN
 
 @pytest.mark.asyncio
 async def test_user_flow_shows_provider_and_map_selection(hass):
-    """The initial flow should offer providers and optional map entities."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
     assert result["data_schema"] is not None
 
 
 @pytest.mark.asyncio
-async def test_user_flow_disables_map_entities_by_default(hass):
-    """Map entities should be opt-in to avoid creating large entity sets."""
+async def test_user_flow_separates_monitoring_from_map_selection(hass):
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={
+            "enabled_providers": ["severn_trent", "anglian_water", "yorkshire_water"],
+            "map_providers": ["severn_trent"],
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"]["enabled_providers"] == [
+        "severn_trent", "anglian_water", "yorkshire_water"
+    ]
+    assert result["options"]["map_providers"] == ["severn_trent"]
+
+
+@pytest.mark.asyncio
+async def test_user_can_monitor_without_map_entities(hass):
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -31,23 +47,15 @@ async def test_user_flow_disables_map_entities_by_default(hass):
         result["flow_id"],
         user_input={
             "enabled_providers": ["severn_trent", "anglian_water"],
-            "enable_map_entities": False,
+            "map_providers": [],
         },
     )
-
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "UK Storm Overflow Monitor"
-    assert result["data"] == {}
-    assert result["options"]["enabled_providers"] == [
-        "severn_trent",
-        "anglian_water",
-    ]
-    assert result["options"]["enable_map_entities"] is False
+    assert result["options"]["map_providers"] == []
 
 
 @pytest.mark.asyncio
-async def test_user_can_enable_map_entities(hass):
-    """Users can explicitly opt in to individual geolocation entities."""
+async def test_map_providers_must_also_be_monitored(hass):
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -55,31 +63,37 @@ async def test_user_can_enable_map_entities(hass):
         result["flow_id"],
         user_input={
             "enabled_providers": ["severn_trent"],
-            "enable_map_entities": True,
+            "map_providers": ["anglian_water"],
         },
     )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"]["base"] == "map_providers_must_be_enabled"
 
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["options"]["enable_map_entities"] is True
+
+@pytest.mark.asyncio
+async def test_user_flow_requires_at_least_one_provider(hass):
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        user_input={"enabled_providers": [], "map_providers": []},
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"]["base"] == "select_at_least_one"
 
 
 @pytest.mark.asyncio
 async def test_user_flow_prevents_duplicate_entries(hass):
-    """Only one national config entry is allowed."""
     first = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
     await hass.config_entries.flow.async_configure(
         first["flow_id"],
-        user_input={
-            "enabled_providers": ["severn_trent"],
-            "enable_map_entities": False,
-        },
+        user_input={"enabled_providers": ["severn_trent"], "map_providers": []},
     )
-
     second = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-
     assert second["type"] is FlowResultType.ABORT
     assert second["reason"] == "already_configured"
