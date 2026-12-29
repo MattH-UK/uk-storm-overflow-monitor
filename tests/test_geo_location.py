@@ -1,12 +1,15 @@
-""""Tests for storm overflow geolocation entities."""
+"""Tests for storm overflow geolocation entities."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from custom_components.uk_storm_overflow.geo_location import (
+    OverflowGeolocationEvent,
     _async_assign_overflow_map_label,
 )
+from custom_components.uk_storm_overflow.models import OverflowSite
 
 
 def test_assign_overflow_map_label_preserves_existing_labels(hass):
@@ -66,11 +69,6 @@ def test_assign_overflow_map_label_does_nothing_when_label_missing(hass):
 
 def test_geolocation_entity_uses_site_reference_as_name():
     """The stable provider reference is used as the marker name."""
-    from custom_components.uk_storm_overflow.geo_location import (
-        OverflowGeolocationEvent,
-    )
-    from custom_components.uk_storm_overflow.models import OverflowSite
-
     site = OverflowSite(
         site_id="severn_trent:SVT00304",
         provider="Severn Trent Water",
@@ -88,11 +86,6 @@ def test_geolocation_entity_uses_site_reference_as_name():
 
 def test_geolocation_entity_ignores_provider_name_for_marker_label():
     """Provider shorthand names are replaced by the stable site reference."""
-    from custom_components.uk_storm_overflow.geo_location import (
-        OverflowGeolocationEvent,
-    )
-    from custom_components.uk_storm_overflow.models import OverflowSite
-
     site = OverflowSite(
         site_id="yorkshire_water:YWS00893",
         provider="Yorkshire Water",
@@ -110,11 +103,6 @@ def test_geolocation_entity_ignores_provider_name_for_marker_label():
 
 def test_geolocation_entity_replaces_unknown_name_with_site_reference():
     """A provider placeholder must not become the marker's displayed name."""
-    from custom_components.uk_storm_overflow.geo_location import (
-        OverflowGeolocationEvent,
-    )
-    from custom_components.uk_storm_overflow.models import OverflowSite
-
     site = OverflowSite(
         site_id="severn_trent:SVT00304",
         provider="Severn Trent Water",
@@ -128,3 +116,22 @@ def test_geolocation_entity_replaces_unknown_name_with_site_reference():
 
     assert entity._attr_name == "SVT00304"
     assert entity.extra_state_attributes["site_reference"] == "SVT00304"
+
+
+def test_geolocation_entity_only_reports_changed_data():
+    """Unchanged provider records should not trigger Home Assistant state writes."""
+    site = OverflowSite(
+        site_id="severn_trent:SVT00304",
+        provider="Severn Trent Water",
+        status="active",
+        latitude=52.5,
+        longitude=-2.7,
+    )
+    entity = OverflowGeolocationEvent(MagicMock(), site)
+
+    assert entity.update_from_site(site) is False
+
+    site.status = "recent"
+    site.status_raw = "Recent"
+    assert entity.update_from_site(site) is True
+    assert entity.extra_state_attributes["status"] == "recent"
