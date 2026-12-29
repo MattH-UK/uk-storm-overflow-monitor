@@ -6,6 +6,8 @@ NAME = "UK Storm Overflow Monitor"
 LABEL_OVERFLOW_MAP = "Overflow Map"
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.GEO_LOCATION]
 CONF_ENABLED_PROVIDERS = "enabled_providers"
+CONF_ENABLE_MAP_ENTITIES = "enable_map_entities"
+DEFAULT_ENABLE_MAP_ENTITIES = False
 
 PROVIDERS = {
     "yorkshire_water": "Yorkshire Water",
