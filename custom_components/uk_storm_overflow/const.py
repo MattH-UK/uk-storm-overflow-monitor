@@ -6,8 +6,7 @@ NAME = "UK Storm Overflow Monitor"
 LABEL_OVERFLOW_MAP = "Overflow Map"
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.GEO_LOCATION]
 CONF_ENABLED_PROVIDERS = "enabled_providers"
-CONF_ENABLE_MAP_ENTITIES = "enable_map_entities"
-DEFAULT_ENABLE_MAP_ENTITIES = False
+CONF_MAP_PROVIDERS = "map_providers"
 
 PROVIDERS = {
     "yorkshire_water": "Yorkshire Water",
@@ -22,19 +21,7 @@ PROVIDERS = {
     "welsh_water": "Dŵr Cymru Welsh Water",
     "scottish_water": "Scottish Water",
 }
-SUPPORTED_PROVIDER_KEYS = (
-    "yorkshire_water",
-    "severn_trent",
-    "anglian_water",
-    "wessex_water",
-    "united_utilities",
-    "thames_water",
-    "south_west_water",
-    "southern_water",
-    "northumbrian_water",
-    "welsh_water",
-    "scottish_water",
-)
+SUPPORTED_PROVIDER_KEYS = tuple(PROVIDERS)
 DEFAULT_ENABLED_PROVIDERS = SUPPORTED_PROVIDER_KEYS
 
 STATUS_ACTIVE = "active"
