@@ -3,15 +3,16 @@
     "step": {
       "user": {
         "title": "UK Storm Overflow Monitor",
-        "description": "Monitor storm overflow activity across the UK.",
+        "description": "Monitor storm overflow activity across the UK. Choose separately which companies should appear as individual map markers.",
         "data": {
-          "enabled_providers": "Water companies",
-          "enable_map_entities": "Create individual map entities for active and recent overflow sites"
+          "enabled_providers": "Water companies to monitor",
+          "map_providers": "Water companies to show on the map"
         }
       }
     },
     "error": {
-      "select_at_least_one": "Select at least one water company."
+      "select_at_least_one": "Select at least one water company to monitor.",
+      "map_providers_must_be_enabled": "Map companies must also be selected in the water companies to monitor list."
     },
     "abort": {
       "already_configured": "UK Storm Overflow Monitor is already configured."
@@ -20,11 +21,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Providers and map entities",
-        "description": "Choose which water companies to include. Individual map entities can create many entities, so they are disabled by default.",
+        "title": "Monitoring and map providers",
+        "description": "All monitored companies contribute to national totals. Only companies selected for the map create individual geolocation entities. Map companies must also be monitored.",
         "data": {
-          "enabled_providers": "Water companies",
-          "enable_map_entities": "Create individual map entities for active and recent overflow sites"
+          "enabled_providers": "Water companies to monitor",
+          "map_providers": "Water companies to show on the map"
         }
       }
     }
