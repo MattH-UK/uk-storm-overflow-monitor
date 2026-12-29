@@ -1,4 +1,4 @@
-""""Geolocation events for active and recent storm overflow sites."""
+"""Geolocation events for active and recent storm overflow sites."""
 from __future__ import annotations
 
 from homeassistant.components.geo_location import GeolocationEvent
@@ -7,7 +7,14 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
-from .const import DOMAIN, LABEL_OVERFLOW_MAP, STATUS_ACTIVE, STATUS_RECENT
+from .const import (
+    CONF_ENABLE_MAP_ENTITIES,
+    DEFAULT_ENABLE_MAP_ENTITIES,
+    DOMAIN,
+    LABEL_OVERFLOW_MAP,
+    STATUS_ACTIVE,
+    STATUS_RECENT,
+)
 from .coordinator import StormOverflowCoordinator
 from .models import OverflowSite
 
@@ -17,7 +24,10 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities,
 ) -> None:
-    """Set up live geolocation events for active and recent sites."""
+    """Set up live geolocation events when the user opts in."""
+    if not entry.options.get(CONF_ENABLE_MAP_ENTITIES, DEFAULT_ENABLE_MAP_ENTITIES):
+        return
+
     coordinator: StormOverflowCoordinator = hass.data[DOMAIN][entry.entry_id]
     manager = OverflowGeolocationManager(hass, coordinator, async_add_entities)
     entry.async_on_unload(manager.async_unload)
@@ -35,6 +45,7 @@ class OverflowGeolocationEvent(GeolocationEvent):
         """Initialise the geolocation event."""
         self.hass = hass
         self._attr_unique_id = site.site_id
+        self._site_attributes = {}
         self.update_from_site(site)
 
     async def async_added_to_hass(self) -> None:
@@ -42,16 +53,10 @@ class OverflowGeolocationEvent(GeolocationEvent):
         await super().async_added_to_hass()
         _async_assign_overflow_map_label(self.hass, self.entity_id)
 
-    def update_from_site(self, site: OverflowSite) -> None:
-        """Refresh marker position and details from the latest provider record."""
-        # Use the stable provider reference for every marker so the map has
-        # consistent, useful labels regardless of provider-supplied site names.
+    def update_from_site(self, site: OverflowSite) -> bool:
+        """Refresh marker position and details; return whether anything changed."""
         site_reference = site.site_id.rsplit(":", 1)[-1]
-        self._attr_name = site_reference
-        self._attr_latitude = site.latitude
-        self._attr_longitude = site.longitude
-        self._attr_distance = 0
-        self._site_attributes = {
+        attributes = {
             "site_reference": site_reference,
             "provider": site.provider,
             "status": site.status,
@@ -67,6 +72,17 @@ class OverflowGeolocationEvent(GeolocationEvent):
                 site.latest_event_end.isoformat() if site.latest_event_end else None
             ),
         }
+        changed = (
+            self._attr_latitude != site.latitude
+            or self._attr_longitude != site.longitude
+            or self._site_attributes != attributes
+        )
+        self._attr_name = site_reference
+        self._attr_latitude = site.latitude
+        self._attr_longitude = site.longitude
+        self._attr_distance = 0
+        self._site_attributes = attributes
+        return changed
 
     @property
     def extra_state_attributes(self) -> dict:
@@ -130,8 +146,8 @@ class OverflowGeolocationManager:
         for site_id, site in sites.items():
             if site_id in self.entities:
                 entity = self.entities[site_id]
-                entity.update_from_site(site)
-                entity.async_write_ha_state()
+                if entity.update_from_site(site):
+                    entity.async_write_ha_state()
             else:
                 entity = OverflowGeolocationEvent(self.hass, site)
                 self.entities[site_id] = entity
