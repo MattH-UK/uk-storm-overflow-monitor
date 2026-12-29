@@ -8,8 +8,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
 from .const import (
-    CONF_ENABLE_MAP_ENTITIES,
-    DEFAULT_ENABLE_MAP_ENTITIES,
+    CONF_MAP_PROVIDERS,
     DOMAIN,
     LABEL_OVERFLOW_MAP,
     STATUS_ACTIVE,
@@ -19,17 +18,16 @@ from .coordinator import StormOverflowCoordinator
 from .models import OverflowSite
 
 
-async def async_setup_entry(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities,
-) -> None:
-    """Set up live geolocation events when the user opts in."""
-    if not entry.options.get(CONF_ENABLE_MAP_ENTITIES, DEFAULT_ENABLE_MAP_ENTITIES):
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities) -> None:
+    """Set up map entities only for selected providers."""
+    map_providers = entry.options.get(CONF_MAP_PROVIDERS, [])
+    if not map_providers:
         return
 
     coordinator: StormOverflowCoordinator = hass.data[DOMAIN][entry.entry_id]
-    manager = OverflowGeolocationManager(hass, coordinator, async_add_entities)
+    manager = OverflowGeolocationManager(
+        hass, coordinator, async_add_entities, set(map_providers)
+    )
     entry.async_on_unload(manager.async_unload)
 
 
@@ -42,14 +40,12 @@ class OverflowGeolocationEvent(GeolocationEvent):
     _attr_should_poll = False
 
     def __init__(self, hass: HomeAssistant, site: OverflowSite) -> None:
-        """Initialise the geolocation event."""
         self.hass = hass
         self._attr_unique_id = site.site_id
         self._site_attributes = {}
         self.update_from_site(site)
 
     async def async_added_to_hass(self) -> None:
-        """Apply the opt-in Overflow Map label after registry creation."""
         await super().async_added_to_hass()
         _async_assign_overflow_map_label(self.hass, self.entity_id)
 
@@ -62,15 +58,9 @@ class OverflowGeolocationEvent(GeolocationEvent):
             "status": site.status,
             "status_raw": site.status_raw,
             "receiving_water": site.receiving_water,
-            "status_updated_at": (
-                site.status_updated_at.isoformat() if site.status_updated_at else None
-            ),
-            "latest_event_start": (
-                site.latest_event_start.isoformat() if site.latest_event_start else None
-            ),
-            "latest_event_end": (
-                site.latest_event_end.isoformat() if site.latest_event_end else None
-            ),
+            "status_updated_at": site.status_updated_at.isoformat() if site.status_updated_at else None,
+            "latest_event_start": site.latest_event_start.isoformat() if site.latest_event_start else None,
+            "latest_event_end": site.latest_event_end.isoformat() if site.latest_event_end else None,
         }
         changed = (
             self._attr_latitude != site.latitude
@@ -86,39 +76,30 @@ class OverflowGeolocationEvent(GeolocationEvent):
 
     @property
     def extra_state_attributes(self) -> dict:
-        """Return useful site details for the map more-info panel."""
         return self._site_attributes
 
 
 @callback
 def _async_assign_overflow_map_label(hass: HomeAssistant, entity_id: str) -> None:
-    """Add the existing Overflow Map label without changing other labels.
-
-    Creating the label is intentionally left to the user. Its presence is the
-    opt-in for this integration to group its geolocation entities for popup use.
-    """
+    """Apply the existing Overflow Map label without changing other labels."""
     label = lr.async_get(hass).async_get_label_by_name(LABEL_OVERFLOW_MAP)
     if label is None:
         return
-
     registry = er.async_get(hass)
     if (entry := registry.async_get(entity_id)) is None:
         return
-
     if label.label_id not in entry.labels:
-        registry.async_update_entity(
-            entity_id,
-            labels=entry.labels | {label.label_id},
-        )
+        registry.async_update_entity(entity_id, labels=entry.labels | {label.label_id})
 
 
 class OverflowGeolocationManager:
-    """Keep map entities in sync with active/recent sites."""
+    """Keep selected providers' map entities in sync with active/recent sites."""
 
-    def __init__(self, hass, coordinator, async_add_entities) -> None:
+    def __init__(self, hass, coordinator, async_add_entities, map_providers: set[str]) -> None:
         self.hass = hass
         self.coordinator = coordinator
         self.async_add_entities = async_add_entities
+        self.map_providers = map_providers
         self.entities: dict[str, OverflowGeolocationEvent] = {}
         self._unsub = coordinator.async_add_listener(self._handle_update)
         self._sync()
@@ -132,15 +113,14 @@ class OverflowGeolocationManager:
         sites = {
             site.site_id: site
             for site in self.coordinator.data.get("sites", [])
-            if site.status in (STATUS_ACTIVE, STATUS_RECENT)
+            if site.site_id.split(":", 1)[0] in self.map_providers
+            and site.status in (STATUS_ACTIVE, STATUS_RECENT)
             and site.latitude is not None
             and site.longitude is not None
         }
-
-        removed = set(self.entities) - set(sites)
-        for site_id in removed:
+        for site_id in set(self.entities) - set(sites):
             entity = self.entities.pop(site_id)
-            self.hass.async_create_task(self._remove_entity(entity))
+            self.hass.async_create_task(entity.async_remove(force_remove=True))
 
         new_entities = []
         for site_id, site in sites.items():
@@ -152,14 +132,9 @@ class OverflowGeolocationManager:
                 entity = OverflowGeolocationEvent(self.hass, site)
                 self.entities[site_id] = entity
                 new_entities.append(entity)
-
         if new_entities:
             self.async_add_entities(new_entities)
 
-    async def _remove_entity(self, entity: OverflowGeolocationEvent) -> None:
-        await entity.async_remove(force_remove=True)
-
     @callback
     def async_unload(self) -> None:
-        """Stop listening for coordinator updates."""
         self._unsub()
