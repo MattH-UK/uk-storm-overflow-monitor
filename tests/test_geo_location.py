@@ -1,7 +1,6 @@
 """Tests for storm overflow geolocation entities."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
