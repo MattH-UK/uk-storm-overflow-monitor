@@ -5,13 +5,16 @@ type: sections
 max_columns: 3
 sections:
   - type: grid
+    column_span: 3
     cards:
       - type: markdown
         content: >
-          # UK Overflow Monitor
-
-          **UK Storm Overflow Activity** · National monitoring and provider intelligence
-sections:
+          <div style="padding: 24px; border-radius: 16px; background: linear-gradient(120deg, #102b46, #176b78); color: #ffffff;">
+            <div style="font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">UK Environmental Intelligence</div>
+            <div style="font-size: 30px; font-weight: 700; line-height: 1.2; margin: 8px 0;">UK Overflow Monitor</div>
+            <div style="font-size: 15px; opacity: 0.95;">UK Storm Overflow Activity</div>
+            <div style="font-size: 12px; margin-top: 14px; opacity: 0.8;">National monitoring · Water company performance · Incident intelligence</div>
+          </div>
   - type: grid
     cards:
       - type: heading
@@ -55,7 +58,7 @@ sections:
   - type: grid
     cards:
       - type: heading
-        heading: Network Health
+        heading: Provider Network Health
         heading_style: title
       - type: tile
         entity: sensor.uk_storm_overflow_monitor_healthy_providers
@@ -75,7 +78,7 @@ sections:
   - type: grid
     cards:
       - type: heading
-        heading: Data Freshness
+        heading: Data Quality & Freshness
         heading_style: title
       - type: entities
         show_header_toggle: false
@@ -127,7 +130,7 @@ sections:
     column_span: 3
     cards:
       - type: heading
-        heading: Supplier Intelligence
+        heading: Water Company Intelligence
         heading_style: title
       - type: entities
         show_header_toggle: false
@@ -697,7 +700,7 @@ cards:
   - type: custom:popup-card
     target:
       label_id: overflow_map
-    title: Overflow Map | Incident Report
+    title: Overflow Incident Report
     size: wide
     card:
       type: vertical-stack
