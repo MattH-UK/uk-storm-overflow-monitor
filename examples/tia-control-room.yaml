@@ -1,5 +1,5 @@
 title: UK Overflow Monitor
-path: tia-control-room
+path: uk-overflow-monitor
 icon: mdi:waves
 type: sections
 max_columns: 3
@@ -346,7 +346,7 @@ sections:
       - type: conditional
         conditions:
           - entity: input_select.water_company
-            state: Welsh Water
+            state: Dŵr Cymru Welsh Water
         card:
           type: custom:auto-entities
           card:
@@ -359,7 +359,7 @@ sections:
               - domain: geo_location
                 attributes:
                   status: active
-                  provider: Welsh Water
+                  provider: Dŵr Cymru Welsh Water
                 options:
                   label_mode: icon
                   color: red
