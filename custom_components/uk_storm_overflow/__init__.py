@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import StormOverflowCoordinator
@@ -24,6 +25,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    def _supplier_changed(event) -> None:
+        """Refresh the selected supplier weather when the dashboard selector changes."""
+        hass.async_create_task(coordinator.async_request_refresh())
+
+    entry.async_on_unload(
+        async_track_state_change_event(
+            hass, ["input_select.water_company"], _supplier_changed
+        )
+    )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
