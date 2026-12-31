@@ -184,12 +184,17 @@ class ArcGISOverflowProvider(OverflowProvider):
             longitude = None
 
         raw_status = _get(fields, "Status")
+        site_name = _get(fields, "SiteName", "AssetName", "Name", "LocationName")
+        if str(site_name or "").strip().casefold() in {
+            "", "unknown", "y", "tbc", "n/a", "na", "none", "null"
+        }:
+            site_name = None
         return OverflowSite(
             site_id=f"{self.key}:{provider_site_id}",
             provider=self.name,
             status=_normalise_status(raw_status),
             status_raw=raw_status,
-            name=_get(fields, "SiteName", "AssetName", "Name", "LocationName") or get_site_name(self.key, provider_site_id),
+            name=site_name or get_site_name(self.key, provider_site_id),
             latitude=latitude,
             longitude=longitude,
             status_updated_at=_parse_datetime(_get(fields, "StatusStart", "statusStart")),
