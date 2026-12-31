@@ -17,6 +17,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from ..const import STATUS_ACTIVE, STATUS_INACTIVE, STATUS_OFFLINE, STATUS_UNKNOWN
 from ..models import OverflowSite
+from ..site_names import get_site_name
 from .base import OverflowProvider
 
 _LOGGER = logging.getLogger(__name__)
@@ -188,7 +189,7 @@ class ArcGISOverflowProvider(OverflowProvider):
             provider=self.name,
             status=_normalise_status(raw_status),
             status_raw=raw_status,
-            name=_get(fields, "SiteName", "AssetName", "Name", "LocationName"),
+            name=_get(fields, "SiteName", "AssetName", "Name", "LocationName") or get_site_name(self.key, provider_site_id),
             latitude=latitude,
             longitude=longitude,
             status_updated_at=_parse_datetime(_get(fields, "StatusStart", "statusStart")),
