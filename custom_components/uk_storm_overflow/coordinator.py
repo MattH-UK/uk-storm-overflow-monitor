@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import aiohttp
 from datetime import datetime, timedelta, timezone
 import logging
 
@@ -20,6 +21,7 @@ from .models import OverflowSite
 from .providers.arcgis import create_arcgis_providers
 from .providers.welsh_water import WelshWaterProvider
 from .providers.scottish_water import ScottishWaterProvider
+from .weather import async_fetch_regional_weather
 
 _LOGGER = logging.getLogger(__name__)
 MIN_UPDATE_INTERVAL = timedelta(minutes=2)
@@ -46,6 +48,10 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
             if key in enabled_providers
         }
         self._sites_by_provider: dict[str, list[OverflowSite]] = {}
+        self._weather_data: dict = {"supplier": None, "error": None}
+        self._weather_supplier: str | None = None
+        self._weather_updated_at: datetime | None = None
+        self._weather_retry_at: datetime | None = None
         self._next_update: dict[str, datetime] = {}
         self._provider_state: dict[str, dict] = {
             key: {
@@ -99,6 +105,8 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
             state["site_count"] = len(result)
             self._next_update[key] = completed_at + provider.get_update_interval()
 
+        await self._async_update_weather()
+
         all_sites = [
             site
             for provider_sites in self._sites_by_provider.values()
@@ -112,6 +120,48 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
         last_update = max(successful_updates).isoformat() if successful_updates else None
 
         return self._build_summary(all_sites, last_update)
+
+    async def _async_update_weather(self) -> None:
+        """Refresh weather only for the currently selected supplier, at most every 30 minutes."""
+        selector = self.hass.states.get("input_select.water_company")
+        supplier = selector.state if selector else None
+        if not supplier or supplier in {"unknown", "unavailable", "Select Supplier", "Select a supplier"}:
+            self._weather_data = {"supplier": supplier, "error": None}
+            self._weather_supplier = supplier
+            self._weather_updated_at = None
+            self._weather_retry_at = None
+            return
+
+        now = datetime.now(timezone.utc)
+        supplier_changed = supplier != self._weather_supplier
+        weather_expired = (
+            self._weather_updated_at is None
+            or now - self._weather_updated_at >= timedelta(minutes=30)
+        )
+        if not supplier_changed and not weather_expired:
+            return
+        if not supplier_changed and self._weather_retry_at and now < self._weather_retry_at:
+            return
+
+        if supplier_changed:
+            self._weather_data = {"supplier": supplier, "error": None}
+        try:
+            self._weather_data = await async_fetch_regional_weather(self.hass, supplier)
+            self._weather_supplier = supplier
+            self._weather_updated_at = now
+            self._weather_retry_at = None
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as err:
+            self._weather_data = {
+                **self._weather_data,
+                "supplier": supplier,
+                "error": str(err),
+            }
+            self._weather_supplier = supplier
+            # Weather is independent of overflow data. Back off on errors so
+            # an unavailable weather endpoint is not called every two minutes.
+            self._weather_updated_at = None
+            self._weather_retry_at = now + timedelta(minutes=15)
+            _LOGGER.warning("Unable to refresh regional weather for %s: %s", supplier, err)
 
     def _build_summary(self, sites: list[OverflowSite], last_update: str | None) -> dict:
         """Build national totals and provider diagnostics from cached site data."""
@@ -150,5 +200,6 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
                 for key, state in self._provider_state.items()
             },
             "last_update": last_update,
+            "weather": self._weather_data,
             "sites": sites,
         }

@@ -13,7 +13,7 @@ from custom_components.uk_storm_overflow.sensor import async_setup_entry
 
 @pytest.mark.asyncio
 async def test_sensor_platform_creates_summary_and_health_entities(hass):
-    """The platform creates seven summary and four health entities."""
+    """The platform creates seven summary, four health, and one weather entity."""
     entry = SimpleNamespace(entry_id="test-entry")
     coordinator = MagicMock()
     coordinator.data = {
@@ -31,7 +31,7 @@ async def test_sensor_platform_creates_summary_and_health_entities(hass):
     entities = []
     await async_setup_entry(hass, entry, entities.extend)
 
-    assert len(entities) == 11
+    assert len(entities) == 12
     by_id = {entity.unique_id: entity for entity in entities}
     assert by_id["uk_storm_overflow_total_sites"].native_value == 100
     assert by_id["uk_storm_overflow_active"].native_value == 4
@@ -43,6 +43,7 @@ async def test_sensor_platform_creates_summary_and_health_entities(hass):
     assert by_id["uk_storm_overflow_healthy_providers"].native_value == 1
     assert by_id["uk_storm_overflow_unavailable_providers"].native_value == 1
     assert by_id["uk_storm_overflow_oldest_data_age"].native_value > 0
+    assert "uk_storm_overflow_regional_weather" in by_id
     assert by_id["uk_storm_overflow_last_national_update"].native_value == datetime(
         2026, 12, 17, 10, 0, tzinfo=timezone.utc
     )
@@ -57,5 +58,5 @@ async def test_all_sensors_unavailable_until_provider_has_data(hass):
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     entities = []
     await async_setup_entry(hass, entry, entities.extend)
-    assert len(entities) == 11
+    assert len(entities) == 12
     assert all(entity.available is False for entity in entities)

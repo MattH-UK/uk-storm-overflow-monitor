@@ -39,6 +39,7 @@ async def async_setup_entry(
           for key, (label, icon) in SENSORS.items()),
         *(OverflowHealthSensor(coordinator, key, label, icon, kind)
           for key, (label, icon, kind) in HEALTH_SENSORS.items()),
+        RegionalWeatherSensor(coordinator),
     ])
 
 
@@ -122,3 +123,44 @@ def _parse_timestamp(value: str | None) -> datetime | None:
     except (AttributeError, ValueError):
         return None
     return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+
+
+
+class RegionalWeatherSensor(CoordinatorEntity[StormOverflowCoordinator], SensorEntity):
+    """Current Open-Meteo conditions for the selected water company region."""
+
+    _attr_has_entity_name = True
+    _attr_name = "Regional weather"
+    _attr_icon = "mdi:weather-partly-cloudy"
+    _attr_unique_id = "uk_storm_overflow_regional_weather"
+    _attr_native_unit_of_measurement = "°C"
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, coordinator: StormOverflowCoordinator) -> None:
+        super().__init__(coordinator)
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, "national_summary")},
+            name=NAME,
+            manufacturer=NAME,
+        )
+
+    @property
+    def available(self) -> bool:
+        """Weather is available only after a successful regional response."""
+        weather = self.coordinator.data.get("weather", {})
+        return weather.get("temperature") is not None and not weather.get("error")
+
+    @property
+    def native_value(self) -> float | None:
+        """Return current regional air temperature."""
+        return self.coordinator.data.get("weather", {}).get("temperature")
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        """Expose compact current conditions and rainfall context."""
+        weather = self.coordinator.data.get("weather", {})
+        return {
+            key: value
+            for key, value in weather.items()
+            if key not in {"temperature", "latitude", "longitude"}
+        }
