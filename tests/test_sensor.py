@@ -58,5 +58,5 @@ async def test_all_sensors_unavailable_until_provider_has_data(hass):
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     entities = []
     await async_setup_entry(hass, entry, entities.extend)
-    assert len(entities) == 11
+    assert len(entities) == 12
     assert all(entity.available is False for entity in entities)
