@@ -54,7 +54,7 @@ class OverflowGeolocationEvent(GeolocationEvent):
         self._attr_longitude = site.longitude
         self._attr_distance = 0
         self._site_attributes = {
-            "site_name": site.name,
+            "site_name": provider_name or None,
             "site_reference": site_reference,
             "provider": site.provider,
             "status": site.status,
