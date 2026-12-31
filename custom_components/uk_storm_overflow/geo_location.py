@@ -44,14 +44,14 @@ class OverflowGeolocationEvent(GeolocationEvent):
 
     def update_from_site(self, site: OverflowSite) -> None:
         """Refresh marker position and details from the latest provider record."""
-        # Use the stable provider reference for every marker so the map has
-        # consistent, useful labels regardless of provider-supplied site names.
         site_reference = site.site_id.rsplit(":", 1)[-1]
-        self._attr_name = site_reference
+        # Prefer a real provider site name; retain the stable ID as fallback.
+        self._attr_name = site.name or site_reference
         self._attr_latitude = site.latitude
         self._attr_longitude = site.longitude
         self._attr_distance = 0
         self._site_attributes = {
+            "site_name": site.name,
             "site_reference": site_reference,
             "provider": site.provider,
             "status": site.status,
