@@ -28,7 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     def _supplier_changed(event) -> None:
         """Refresh the selected supplier weather when the dashboard selector changes."""
-        hass.async_create_task(coordinator.async_request_refresh())
+        hass.add_job(coordinator.async_request_refresh)
 
     entry.async_on_unload(
         async_track_state_change_event(
