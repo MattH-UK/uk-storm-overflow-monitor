@@ -102,21 +102,21 @@ sections:
             above: 0
         card:
           type: markdown
-            card_mod:
-              style: |
-                ha-card {
-                  background: #ffffff !important;
-                  color: #18324b !important;
-                  border: 1px solid #dce6ed !important;
-                  border-radius: 14px !important;
-                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                  --ha-card-background: #ffffff;
-                  --card-background-color: #ffffff;
-                  --primary-text-color: #18324b;
-                  --secondary-text-color: #607487;
-                  --ha-card-border-color: #dce6ed;
-                  --divider-color: #e7edf2;
-                }
+          card_mod:
+            style: |
+              ha-card {
+                background: #ffffff !important;
+                color: #18324b !important;
+                border: 1px solid #dce6ed !important;
+                border-radius: 14px !important;
+                box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                --ha-card-background: #ffffff;
+                --card-background-color: #ffffff;
+                --primary-text-color: #18324b;
+                --secondary-text-color: #607487;
+                --ha-card-border-color: #dce6ed;
+                --divider-color: #e7edf2;
+              }
           content: >
             ## ⚠️ Water Company Connection Alerts
 
@@ -160,21 +160,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Yorkshire Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -199,21 +199,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Severn Trent - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -238,21 +238,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Anglian Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -276,21 +276,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Wessex Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -314,21 +314,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: United Utilities - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -352,21 +352,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Thames Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -390,21 +390,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: South West Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -428,21 +428,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Southern Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -466,21 +466,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Northumbrian Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -504,21 +504,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Welsh Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
@@ -542,21 +542,21 @@ sections:
           type: custom:auto-entities
           card:
             type: map
-              card_mod:
-                style: |
-                  ha-card {
-                    background: #ffffff !important;
-                    color: #18324b !important;
-                    border: 1px solid #dce6ed !important;
-                    border-radius: 14px !important;
-                    box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
-                    --ha-card-background: #ffffff;
-                    --card-background-color: #ffffff;
-                    --primary-text-color: #18324b;
-                    --secondary-text-color: #607487;
-                    --ha-card-border-color: #dce6ed;
-                    --divider-color: #e7edf2;
-                  }
+            card_mod:
+              style: |
+                ha-card {
+                  background: #ffffff !important;
+                  color: #18324b !important;
+                  border: 1px solid #dce6ed !important;
+                  border-radius: 14px !important;
+                  box-shadow: 0 3px 12px rgba(16, 43, 70, 0.07) !important;
+                  --ha-card-background: #ffffff;
+                  --card-background-color: #ffffff;
+                  --primary-text-color: #18324b;
+                  --secondary-text-color: #607487;
+                  --ha-card-border-color: #dce6ed;
+                  --divider-color: #e7edf2;
+                }
             title: Scottish Water - Active Overflows
             hours_to_show: 24
             auto_fit: true
