@@ -128,5 +128,5 @@ def test_geolocation_entity_replaces_unknown_name_with_site_reference():
     entity = OverflowGeolocationEvent(MagicMock(), site)
 
     assert entity._attr_name == "SVT00304"
-    assert entity.extra_state_attributes["site_name"] == " Unknown "
+    assert entity.extra_state_attributes["site_name"] is None
     assert entity.extra_state_attributes["site_reference"] == "SVT00304"
