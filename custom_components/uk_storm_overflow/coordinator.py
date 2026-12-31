@@ -51,6 +51,7 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
         self._weather_data: dict = {"supplier": None, "error": None}
         self._weather_supplier: str | None = None
         self._weather_updated_at: datetime | None = None
+        self._weather_retry_at: datetime | None = None
         self._next_update: dict[str, datetime] = {}
         self._provider_state: dict[str, dict] = {
             key: {
@@ -128,6 +129,7 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
             self._weather_data = {"supplier": supplier, "error": None}
             self._weather_supplier = supplier
             self._weather_updated_at = None
+            self._weather_retry_at = None
             return
 
         now = datetime.now(timezone.utc)
@@ -138,6 +140,8 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
         )
         if not supplier_changed and not weather_expired:
             return
+        if not supplier_changed and self._weather_retry_at and now < self._weather_retry_at:
+            return
 
         if supplier_changed:
             self._weather_data = {"supplier": supplier, "error": None}
@@ -145,6 +149,7 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
             self._weather_data = await async_fetch_regional_weather(self.hass, supplier)
             self._weather_supplier = supplier
             self._weather_updated_at = now
+            self._weather_retry_at = None
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as err:
             self._weather_data = {
                 **self._weather_data,
@@ -152,9 +157,10 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
                 "error": str(err),
             }
             self._weather_supplier = supplier
-            # Retry on the next coordinator refresh without making the overflow
-            # data refresh fail when the independent weather service is down.
+            # Weather is independent of overflow data. Back off on errors so
+            # an unavailable weather endpoint is not called every two minutes.
             self._weather_updated_at = None
+            self._weather_retry_at = now + timedelta(minutes=15)
             _LOGGER.warning("Unable to refresh regional weather for %s: %s", supplier, err)
 
     def _build_summary(self, sites: list[OverflowSite], last_update: str | None) -> dict:
