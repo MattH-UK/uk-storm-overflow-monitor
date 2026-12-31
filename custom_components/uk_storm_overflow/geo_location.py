@@ -46,7 +46,10 @@ class OverflowGeolocationEvent(GeolocationEvent):
         """Refresh marker position and details from the latest provider record."""
         site_reference = site.site_id.rsplit(":", 1)[-1]
         # Prefer a real provider site name; retain the stable ID as fallback.
-        self._attr_name = site.name or site_reference
+        provider_name = (site.name or "").strip()
+        if provider_name.casefold() in {"", "unknown", "y", "tbc", "n/a", "na", "none", "null"}:
+            provider_name = ""
+        self._attr_name = provider_name or site_reference
         self._attr_latitude = site.latitude
         self._attr_longitude = site.longitude
         self._attr_distance = 0
