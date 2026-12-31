@@ -1,4 +1,4 @@
-""""Geolocation events for active and recent storm overflow sites."""
+"""Geolocation events for active and recent storm overflow sites."""
 from __future__ import annotations
 
 from homeassistant.components.geo_location import GeolocationEvent
@@ -44,14 +44,17 @@ class OverflowGeolocationEvent(GeolocationEvent):
 
     def update_from_site(self, site: OverflowSite) -> None:
         """Refresh marker position and details from the latest provider record."""
-        # Use the stable provider reference for every marker so the map has
-        # consistent, useful labels regardless of provider-supplied site names.
         site_reference = site.site_id.rsplit(":", 1)[-1]
-        self._attr_name = site_reference
+        # Prefer a real provider site name; retain the stable ID as fallback.
+        provider_name = (site.name or "").strip()
+        if provider_name.casefold() in {"", "unknown", "y", "tbc", "n/a", "na", "none", "null"}:
+            provider_name = ""
+        self._attr_name = provider_name or site_reference
         self._attr_latitude = site.latitude
         self._attr_longitude = site.longitude
         self._attr_distance = 0
         self._site_attributes = {
+            "site_name": provider_name or None,
             "site_reference": site_reference,
             "provider": site.provider,
             "status": site.status,

@@ -17,6 +17,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from ..const import STATUS_ACTIVE, STATUS_INACTIVE, STATUS_OFFLINE, STATUS_UNKNOWN
 from ..models import OverflowSite
+from ..site_names import get_site_name
 from .base import OverflowProvider
 
 _LOGGER = logging.getLogger(__name__)
@@ -148,26 +149,16 @@ class ArcGISOverflowProvider(OverflowProvider):
                 if existing is None:
                     sites_by_id[site.site_id] = site
                 elif existing == site:
-                    # Some public layers contain byte-for-byte duplicate site
-                    # rows with different internal OBJECTIDs. Count the real
-                    # provider site once, but make the source defect visible.
                     _LOGGER.warning(
-                        "%s returned an identical duplicate for site %s; "
-                        "ignoring the duplicate row",
+                        "%s returned an identical duplicate for site %s; ignoring the duplicate row",
                         self.name,
                         site.site_id,
                     )
                 else:
-                    # Never silently choose between conflicting records for
-                    # one stable provider ID: retain provider failure handling.
                     raise ValueError(
-                        f"{self.name} returned conflicting records for "
-                        f"site ID {site.site_id}"
+                        f"{self.name} returned conflicting records for site ID {site.site_id}"
                     )
 
-            # Some ArcGIS layers set exceededTransferLimit even when the
-            # returned page is shorter than the requested page size. Honour
-            # that flag rather than silently truncating the national dataset.
             if not payload.get("exceededTransferLimit") and len(features) < PAGE_SIZE:
                 break
             if not features:
@@ -183,7 +174,6 @@ class ArcGISOverflowProvider(OverflowProvider):
         fields = _field_map(attributes)
         provider_site_id = _get(fields, "Id")
         if provider_site_id in (None, ""):
-            # OBJECTID is an internal row ID and must not become the site ID.
             return None
 
         latitude = _parse_coordinate(_get(fields, "Latitude"))
@@ -194,11 +184,17 @@ class ArcGISOverflowProvider(OverflowProvider):
             longitude = None
 
         raw_status = _get(fields, "Status")
+        site_name = _get(fields, "SiteName", "AssetName", "Name", "LocationName")
+        if str(site_name or "").strip().casefold() in {
+            "", "unknown", "y", "tbc", "n/a", "na", "none", "null"
+        }:
+            site_name = None
         return OverflowSite(
             site_id=f"{self.key}:{provider_site_id}",
             provider=self.name,
             status=_normalise_status(raw_status),
             status_raw=raw_status,
+            name=site_name or get_site_name(self.key, provider_site_id),
             latitude=latitude,
             longitude=longitude,
             status_updated_at=_parse_datetime(_get(fields, "StatusStart", "statusStart")),
