@@ -1,4 +1,4 @@
-""""Geolocation events for active and recent storm overflow sites."""
+"""Geolocation events for active and recent storm overflow sites."""
 from __future__ import annotations
 
 from homeassistant.components.geo_location import GeolocationEvent
