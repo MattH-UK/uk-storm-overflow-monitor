@@ -86,8 +86,8 @@ def test_geolocation_entity_uses_site_reference_as_name():
     assert entity.extra_state_attributes["site_reference"] == "SVT00304"
 
 
-def test_geolocation_entity_ignores_provider_name_for_marker_label():
-    """Provider shorthand names are replaced by the stable site reference."""
+def test_geolocation_entity_uses_valid_provider_name_for_marker_label():
+    """A meaningful provider site name is used as the marker label."""
     from custom_components.uk_storm_overflow.geo_location import (
         OverflowGeolocationEvent,
     )
@@ -97,14 +97,15 @@ def test_geolocation_entity_ignores_provider_name_for_marker_label():
         site_id="yorkshire_water:YWS00893",
         provider="Yorkshire Water",
         status="active",
-        name="Y",
+        name="BURLEY/MENSTON (SHEFFIELD) STW",
         latitude=53.8,
         longitude=-1.5,
     )
 
     entity = OverflowGeolocationEvent(MagicMock(), site)
 
-    assert entity._attr_name == "YWS00893"
+    assert entity._attr_name == "BURLEY/MENSTON (SHEFFIELD) STW"
+    assert entity.extra_state_attributes["site_name"] == "BURLEY/MENSTON (SHEFFIELD) STW"
     assert entity.extra_state_attributes["site_reference"] == "YWS00893"
 
 
@@ -127,4 +128,5 @@ def test_geolocation_entity_replaces_unknown_name_with_site_reference():
     entity = OverflowGeolocationEvent(MagicMock(), site)
 
     assert entity._attr_name == "SVT00304"
+    assert entity.extra_state_attributes["site_name"] == " Unknown "
     assert entity.extra_state_attributes["site_reference"] == "SVT00304"
