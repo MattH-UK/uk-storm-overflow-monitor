@@ -1,0 +1,48 @@
+title: UK Overflow Monitor
+path: uk-overflow-monitor
+icon: mdi:water-alert
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: markdown
+        content: |
+          ## UK Overflow Monitor
+
+          Current national storm overflow activity.
+      - type: entities
+        title: National overview
+        show_header_toggle: false
+        entities:
+          - entity: sensor.uk_storm_overflow_monitor_active_overflows
+            name: Overflows discharging now
+          - entity: sensor.uk_storm_overflow_monitor_recent_overflows
+            name: Recent overflows
+          - entity: sensor.uk_storm_overflow_monitor_monitored_sites
+            name: Monitored sites
+          - entity: sensor.uk_storm_overflow_monitor_offline_monitors
+            name: Offline monitors
+      - type: entities
+        title: Provider selection
+        show_header_toggle: false
+        entities:
+          - entity: input_select.water_company
+            name: Water company
+  - type: grid
+    cards:
+      - type: custom:auto-entities
+        card:
+          type: custom:map-card
+          zoom: 5
+          cluster: true
+          focus_follow: none
+        filter:
+          include:
+            - domain: geo_location
+              attributes:
+                status: active
+              options:
+                display: icon
+                color: "#ff5a5f"
+        show_empty: false
