@@ -1,0 +1,838 @@
+title: UK Overflow Monitor
+path: uk-overflow-monitor
+icon: mdi:water-alert
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    column_span: 3
+    cards:
+      - type: markdown
+        grid_options:
+          columns: full
+        content: >-
+          ## UK Overflow Monitor
+
+          {% set t =
+          states('sensor.uk_storm_overflow_monitor_last_national_update') %}
+
+          UK storm overflows, last updated {{ as_timestamp(t, 0) |
+          timestamp_custom('%d %b at %H:%M') if t not in
+          ['unknown','unavailable',''] else 'time not available' }}
+      - type: conditional
+        grid_options:
+          columns: full
+        conditions:
+          - condition: numeric_state
+            entity: sensor.uk_storm_overflow_monitor_unavailable_providers
+            above: 0
+        card:
+          type: markdown
+          content: >-
+            {% set providers =
+            state_attr('sensor.uk_storm_overflow_monitor_healthy_providers',
+            'providers') or {} %}
+
+            <ha-alert alert-type="warning">
+
+            {% for company, p in providers.items() if not p.available or not
+            p.has_data %}<b>{{ company | replace('_', ' ') | title }}</b>: {{
+            'connection unavailable' if not p.available else 'no data received'
+            }}<br>{% endfor %}
+
+            </ha-alert>
+  - type: grid
+    cards:
+      - type: markdown
+        grid_options:
+          columns: full
+        text_only: false
+        content: >-
+          {% set s = states('input_select.water_company') %}
+
+          {% if s in ['unknown', 'unavailable', 'Select Supplier', 'Select a
+          supplier', ''] %}
+
+          {% set active =
+          states('sensor.uk_storm_overflow_monitor_active_overflows') | int(0)
+          %} {% set monitored =
+          states('sensor.uk_storm_overflow_monitor_monitored_sites') | int(0) %}
+          {% set rate = (active / monitored * 100) if monitored > 0 else none %}
+          {% set activity_dot = '🟢' if rate is not none and rate < 1 else '🟠'
+          if rate is not none and rate <= 3 else '🔴' if rate is not none else
+          '⚪' %} {% set activity_label = 'Low activity' if rate is not none and
+          rate < 1 else 'Elevated activity' if rate is not none and rate <= 3
+          else 'High activity' if rate is not none else 'Activity unavailable'
+          %}
+
+          <center>
+
+          <h1>{{ active }}</h1>
+
+          <h3>{{ activity_dot }} Overflows discharging now</h3>
+
+          </center>
+
+          <table>
+
+          <tr><td><ha-icon icon="mdi:history"></ha-icon> Recent
+          overflows</td><td>{{
+          states('sensor.uk_storm_overflow_monitor_recent_overflows')
+          }}</td></tr>
+
+          <tr><td><ha-icon icon="mdi:radar"></ha-icon> Monitored
+          sites</td><td>{{
+          states('sensor.uk_storm_overflow_monitor_monitored_sites')
+          }}</td></tr>
+
+          <tr><td><ha-icon icon="mdi:access-point-off"></ha-icon> Offline
+          monitors</td><td>{{
+          states('sensor.uk_storm_overflow_monitor_offline_monitors')
+          }}</td></tr>
+
+          </table>
+
+          {% else %}
+
+          {% set provider = {'Severn Trent': 'Severn Trent Water', 'Welsh
+          Water': 'Dŵr Cymru Welsh Water'}.get(s, s) %}
+
+          {% set p =
+          (state_attr('sensor.uk_storm_overflow_monitor_healthy_providers',
+          'providers') or {}).get(s | lower | replace(' ', '_'), {}) %}
+
+          {% set ns = namespace(active=0, recent=0, new=0) %} {% set monitored =
+          p.get('site_count', 0) | int(0) %}
+
+          {% for g in states.geo_location if g.attributes.get('provider') ==
+          provider %}
+
+          {% set status = g.attributes.get('status') %}
+
+          {% if status == 'active' %}{% set ns.active = ns.active + 1 %}{% elif
+          status == 'recent' %}{% set ns.recent = ns.recent + 1 %}{% endif %}
+
+          {% set started = g.attributes.get('latest_event_start') %}
+
+          {% set ts = as_timestamp(started, 0) if started else 0 %}
+
+          {% if ts > 0 and ts >= as_timestamp(now()) - 86400 %}{% set ns.new =
+          ns.new + 1 %}{% endif %}
+
+          {% endfor %}
+
+          {% set rate = (ns.active / monitored * 100) if monitored > 0 else none
+          %} {% set activity_dot = '🟢' if rate is not none and rate < 1 else
+          '🟠' if rate is not none and rate <= 3 else '🔴' if rate is not none
+          else '⚪' %} {% set activity_label = 'Low activity' if rate is not none
+          and rate < 1 else 'Elevated activity' if rate is not none and rate <=
+          3 else 'High activity' if rate is not none else 'Activity unavailable'
+          %}
+
+          <center>
+
+          <h1>{{ ns.active }}</h1>
+
+          <h3>{{ activity_dot }} Overflows discharging now</h3>
+
+          </center>
+
+          <table>
+
+          <tr><td><ha-icon icon="mdi:history"></ha-icon> Recent
+          overflows</td><td>{{ ns.recent }}</td></tr>
+
+          <tr><td><ha-icon icon="mdi:clock-alert-outline"></ha-icon> Started in
+          last 24 hours</td><td>{{ ns.new }}</td></tr>
+
+          <tr><td><ha-icon icon="mdi:radar"></ha-icon> Monitored
+          sites</td><td>{{ p.get('site_count', '—') }}</td></tr>
+
+          </table>
+
+          {% if not p.get('available') or not p.get('has_data') %}
+
+          <ha-alert alert-type="warning">Provider data is currently unavailable
+          or incomplete.</ha-alert>
+
+          {% endif %}
+
+          {% endif %}
+        card_mod:
+          style:
+            ha-markdown$: >
+              h1 { font-size: 76px; line-height: 1; margin: 10px 0 4px; color:
+              #EAF4FA;  }
+
+              h3 { font-size: 17px; line-height: 1.3; margin: 4px 0 12px; color:
+              #EAF4FA; }
+
+              p { font-size: 15px; line-height: 1.5; margin: 8px 4px; }
+
+              hr { border-color: rgba(169,198,214,0.25); margin: 12px 0; }
+
+              table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+
+              td { border: none !important; border-top: 1px solid
+              rgba(169,198,214,0.18) !important; padding: 7px 4px !important;
+              font-size: 14px; color: #A9C6D6; }
+
+              td:last-child { text-align: right; font-size: 20px; font-weight:
+              600; color: #EAF4FA; }
+
+              ha-icon { --mdc-icon-size: 18px; color: #A9C6D6; margin-right:
+              8px; }
+            .: >
+              ha-card { border-color: #176B78; box-shadow: none !important;
+              --ha-card-box-shadow: none; }
+      - type: markdown
+        grid_options:
+          columns: full
+        content: >-
+          {% set entity = 'sensor.uk_storm_overflow_monitor_regional_weather' %}
+
+          {% set supplier = state_attr(entity, 'supplier') %}
+
+          ## <ha-icon icon="mdi:weather-pouring"></ha-icon> Regional rainfall
+
+          {% if states(entity) in ['unknown', 'unavailable', 'none', ''] %}
+
+          {% if supplier %}
+
+          Rainfall data for {{ supplier }} is currently unavailable.
+
+          {% else %}
+
+          Select a water company to see regional rainfall.
+
+          {% endif %}
+
+          {% else %}
+
+          {% set chance = state_attr(entity, 'rain_chance_next_24h') %}
+
+          <p>{{ supplier or 'Selected water company' }}</p>
+
+          <table>
+
+          <tr><td><strong>{{ state_attr(entity, 'rainfall_last_24h') | float(0)
+          | round(1) }} mm</strong><br>Last 24 hours</td><td><strong>{{
+          state_attr(entity, 'rainfall_next_24h') | float(0) | round(1) }}
+          mm</strong><br>Next 24 hours</td><td><strong>{{ (chance | float(0) |
+          round(0) | int) ~ '%' if chance is not none else '—'
+          }}</strong><br>Rain chance</td></tr>
+
+          </table>
+
+          <small>Regional rainfall estimate. Source: Open-Meteo.</small>
+
+          {% endif %}
+        card_mod:
+          style:
+            ha-markdown$: >
+              h2 { font-size: 18px; margin: 0; }
+
+              p { margin: 4px 0 10px; color: #A9C6D6; }
+
+              table { width: 100%; table-layout: fixed; border-collapse:
+              separate; border-spacing: 6px 0; margin: 0 -6px 10px; width:
+              calc(100% + 12px); }
+
+              td { text-align: center; padding: 12px 4px !important; font-size:
+              12px; color: #A9C6D6; background: rgba(7,26,46,0.55); border: 1px
+              solid #176B78 !important; border-radius: 10px; }
+
+              td strong { display: block; font-size: 22px; color: #EAF4FA;
+              white-space: nowrap; }
+
+              td br { display: none; }
+
+              small { color: #A9C6D6; opacity: 0.75; }
+            .: >
+              ha-card { border-color: #176B78; box-shadow: none !important;
+              --ha-card-box-shadow: none; }
+      - type: horizontal-stack
+        grid_options:
+          columns: full
+        cards:
+          - type: button
+            name: Overview
+            icon: mdi:view-dashboard
+            icon_height: 28px
+            tap_action:
+              action: navigate
+              navigation_path: '#overview'
+          - type: button
+            name: Network
+            icon: mdi:check-network
+            icon_height: 28px
+            tap_action:
+              action: navigate
+              navigation_path: '#network'
+          - type: button
+            name: Monitors
+            icon: mdi:access-point
+            icon_height: 28px
+            tap_action:
+              action: navigate
+              navigation_path: '#monitors'
+  - type: grid
+    column_span: 2
+    cards:
+      - type: entities
+        grid_options:
+          columns: full
+        show_header_toggle: false
+        entities:
+          - entity: input_select.water_company
+            name: Water company
+        card_mod:
+          style: |
+            ha-card {
+              --ha-color-form-background: #123B59;
+              --ha-color-form-background-hover: #176B78;
+              --mdc-select-fill-color: #123B59;
+              --card-background-color: #123B59;
+              --primary-text-color: #EAF4FA;
+              --secondary-text-color: #A9C6D6;
+              border-color: #176B78;
+              box-shadow: none !important;
+              --ha-card-box-shadow: none;
+            }
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 6
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state:
+              - unknown
+              - unavailable
+              - Select Supplier
+              - Select a supplier
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 54.5
+            'y': -3
+            zoom: 4.75
+            map_options:
+              zoomSnap: 0.25
+            theme_mode: dark
+            focus_follow: none
+            cluster: true
+            grid_options:
+              columns: full
+              rows: 6
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Yorkshire Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 53.9
+            'y': -1.3
+            zoom: 8
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Yorkshire Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Severn Trent
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 52.7
+            'y': -1.8
+            zoom: 7
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Severn Trent Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Anglian Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 52.6
+            'y': 0.2
+            zoom: 7
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Anglian Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Wessex Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 51.1
+            'y': -2.3
+            zoom: 8
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Wessex Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: United Utilities
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 54
+            'y': -2.7
+            zoom: 7
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: United Utilities
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Thames Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 51.6
+            'y': -0.9
+            zoom: 8
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Thames Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: South West Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 50.6
+            'y': -4.1
+            zoom: 8
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: South West Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Southern Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 51.1
+            'y': -0.3
+            zoom: 8
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Southern Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Northumbrian Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 54.9
+            'y': -1.7
+            zoom: 8
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Northumbrian Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Welsh Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 52.3
+            'y': -3.7
+            zoom: 7
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Dŵr Cymru Welsh Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+      - type: conditional
+        grid_options:
+          columns: full
+          rows: 8
+        conditions:
+          - condition: state
+            entity: input_select.water_company
+            state: Scottish Water
+        card:
+          type: custom:auto-entities
+          card:
+            type: custom:map-card
+            x: 56.7
+            'y': -4
+            zoom: 6
+            theme_mode: dark
+            focus_follow: none
+            grid_options:
+              columns: full
+              rows: 8
+            cluster: true
+          filter:
+            include:
+              - domain: geo_location
+                attributes:
+                  status: active
+                  provider: Scottish Water
+                options:
+                  display: icon
+                  color: '#ff5a5f'
+          show_empty: false
+          else:
+            type: markdown
+            content: No active overflows to map.
+  - type: grid
+    cards:
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#network'
+        name: Network health
+        icon: mdi:check-network
+        cards:
+          - type: tile
+            entity: sensor.uk_storm_overflow_monitor_healthy_providers
+            name: Healthy connections
+            color: green
+          - type: tile
+            entity: sensor.uk_storm_overflow_monitor_unavailable_providers
+            name: Failed connections
+            color: red
+          - type: tile
+            entity: sensor.uk_storm_overflow_monitor_oldest_provider_data_age
+            name: Oldest provider data
+            color: orange
+          - type: tile
+            entity: sensor.uk_storm_overflow_monitor_last_national_update
+            name: Last national update
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#monitors'
+        name: Monitor status
+        icon: mdi:access-point
+        cards:
+          - type: tile
+            entity: sensor.uk_storm_overflow_monitor_sites_under_investigation
+            name: Under investigation
+            color: purple
+          - type: tile
+            entity: sensor.uk_storm_overflow_monitor_sites_with_no_data
+            name: Sites with no data
+            color: blue-grey
+          - type: tile
+            entity: sensor.uk_storm_overflow_monitor_sites_with_unknown_status
+            name: Unknown status
+            color: grey
+cards:
+  - type: custom:popup-card
+    target:
+      label_id: overflow_map
+    title: Overflow Map | Incident Report
+    size: wide
+    card:
+      type: vertical-stack
+      cards:
+        - type: markdown
+          content: >-
+            {% set site = 'more_info.entityId' %}
+
+            {% set status = state_attr(site, 'status') or 'unknown' %}
+
+            {% set started = state_attr(site, 'latest_event_start') %}
+
+            {% set ended = state_attr(site, 'latest_event_end') %}
+
+            {% set ts = as_timestamp(started, 0) if started else 0 %}
+
+            # {{ state_attr(site, 'site_reference') or 'Site reference
+            unavailable' }}
+
+
+            **Site name:** {{ state_attr(site, 'site_name') or state_attr(site,
+            'friendly_name') or 'Not reported' }}
+
+
+            {% if status == 'active' %}<ha-alert alert-type="warning">Active
+            overflow: discharge currently reported</ha-alert>
+
+            {% elif status == 'recent' %}<ha-alert alert-type="info">Recent
+            overflow: discharge has ended</ha-alert>
+
+            {% else %}<ha-alert alert-type="info">Status: {{ status
+            }}</ha-alert>{% endif %}
+
+
+            **Receiving water:** {{ state_attr(site, 'receiving_water') or 'Not
+            reported' }}
+
+
+            **Event started:** {{ as_datetime(started).strftime('%d %b %Y at
+            %H:%M') if started else 'Not available' }}
+
+
+            {% if status == 'active' and ts > 0 %}{% set d =
+            (as_timestamp(now()) - ts) | int %}
+
+            **Time active:** {{ d // 86400 }} days, {{ (d % 86400) // 3600 }}
+            hours, {{ (d % 3600) // 60 }} minutes
+
+            {% else %}
+
+            **Event ended:** {{ as_datetime(ended).strftime('%d %b %Y at %H:%M')
+            if ended else 'Not available' }}
+
+            {% endif %}
+        - type: entities
+          title: Incident Details
+          show_header_toggle: false
+          entities:
+            - type: attribute
+              entity: more_info.entityId
+              attribute: provider
+              name: Water Company
+            - type: attribute
+              entity: more_info.entityId
+              attribute: site_name
+              name: Site Name
+            - type: attribute
+              entity: more_info.entityId
+              attribute: site_reference
+              name: Site Reference
+            - type: attribute
+              entity: more_info.entityId
+              attribute: receiving_water
+              name: Receiving Water
+            - type: attribute
+              entity: more_info.entityId
+              attribute: status_updated_at
+              name: Last Status Update
