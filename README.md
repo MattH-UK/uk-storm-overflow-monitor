@@ -103,14 +103,9 @@ You can choose which providers to use, rather than querying every supported feed
 
 The following example shows how to build a simple overview using the integration's sensors. It does not require a custom Home Assistant theme or a local background image.
 
-The full dashboard configuration used for the screenshots is available in [dashboard-example.yaml](docs/dashboard-example.yaml).
+A theme-independent starter configuration is available in [dashboard-example.yaml](docs/dashboard-example.yaml).
 
-### Example screenshots
-
-The dashboard includes:
-- A national overview with current activity and monitored-site totals.
-- A supplier-filtered map and regional rainfall summary.
-- An incident detail popup showing the site reference, receiving water and event information.
+The supplied screenshots illustrate the national overview, supplier-filtered map, regional rainfall summary and incident detail popup. The YAML example provides a starting point; the full dashboard can be adapted to include the additional views shown.
 
 ### Frontend requirements
 
