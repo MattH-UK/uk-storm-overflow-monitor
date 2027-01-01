@@ -105,7 +105,17 @@ The following example shows how to build a simple overview using the integration
 
 A theme-independent starter configuration is available in [dashboard-example.yaml](docs/dashboard-example.yaml).
 
-The supplied screenshots illustrate the national overview, supplier-filtered map, regional rainfall summary and incident detail popup. The YAML example provides a starting point; the full dashboard can be adapted to include the additional views shown.
+The screenshots below show the dashboard in use, including the national overview, supplier-filtered map and regional rainfall summary. The YAML example provides a theme-independent starting point; it can be extended with the additional views shown.
+
+### Dashboard screenshots
+
+**National overview and overflow activity**
+
+![UK Overflow Monitor national dashboard](https://github.com/user-attachments/assets/a37c9c7a-c9a2-42b6-81cb-fb35eba0bbcb)
+
+**Supplier view and regional activity**
+
+![UK Overflow Monitor supplier dashboard](https://github.com/user-attachments/assets/6eee9d41-7aa1-43cf-9c9d-f53a1ea6e48b)
 
 ### Frontend requirements
 
