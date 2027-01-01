@@ -2,7 +2,6 @@
 
 A Home Assistant custom integration that brings publicly available storm overflow monitoring data from water companies across England, Wales and Scotland into one national view.
 
-**Codename: T.I.A. — The Turd Intelligence Agency** 💩🇬🇧
 
 > **Important:** This integration reports information published by the water-company data services. It is not a regulatory service, pollution warning system or substitute for official bathing-water, environmental-health or emergency advice. Provider data can be delayed, incomplete, unavailable or revised.
 
