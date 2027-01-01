@@ -103,7 +103,7 @@ You can choose which providers to use, rather than querying every supported feed
 
 The following example shows how to build a simple overview using the integration's sensors. It does not require a custom Home Assistant theme or a local background image.
 
-A theme-independent starter configuration is available in [dashboard-example.yaml](docs/dashboard-example.yaml).
+Download the [complete dashboard YAML](docs/uk-overflow-monitor-dashboard.yaml) (the full national overview, supplier maps, rainfall summary and pop-up cards). A smaller [starter example](docs/dashboard-example.yaml) is also available.
 
 The screenshots below show the dashboard in use, including the national overview, supplier-filtered map and regional rainfall summary. The YAML example provides a theme-independent starting point; it can be extended with the additional views shown.
 
