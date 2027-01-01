@@ -99,6 +99,30 @@ Setup is performed through the Home Assistant config flow:
 
 You can choose which providers to use, rather than querying every supported feed. This helps keep the integration's workload appropriate for your Home Assistant installation.
 
+## Dashboard example
+
+The following example shows how to build a simple overview using the integration's sensors. It does not require a custom Home Assistant theme or a local background image.
+
+The full dashboard configuration used for the screenshots is available in [dashboard-example.yaml](docs/dashboard-example.yaml).
+
+### Example screenshots
+
+The dashboard includes:
+- A national overview with current activity and monitored-site totals.
+- A supplier-filtered map and regional rainfall summary.
+- An incident detail popup showing the site reference, receiving water and event information.
+
+### Frontend requirements
+
+The full example uses these community frontend cards:
+- [auto-entities](https://github.com/thomasloven/lovelace-auto-entities)
+- [map-card](https://github.com/nekzilo/map-card)
+- [Bubble Card](https://github.com/Clooos/Bubble-Card)
+- [Popup Card](https://github.com/kinghat/lovelace-popup-card)
+- [card-mod](https://github.com/thomasloven/lovelace-card-mod)
+
+It also expects an `input_select.water_company` helper with the supplier names used in the configuration. Create that helper in Home Assistant if it is not already present, and adjust entity IDs or supplier labels if your installation differs.
+
 ## Home Assistant entities
 
 The integration creates national summary and provider-health sensors. Entity IDs use the `uk_storm_overflow_monitor` prefix.
