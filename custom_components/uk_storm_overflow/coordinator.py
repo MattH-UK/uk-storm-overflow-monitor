@@ -38,6 +38,10 @@ class StormOverflowCoordinator(DataUpdateCoordinator[dict]):
             _LOGGER,
             name=DOMAIN,
             update_interval=MIN_UPDATE_INTERVAL,
+            # Cached provider data is rebuilt into an equivalent summary on
+            # coordinator ticks when no provider or weather data has changed.
+            # Avoid waking every entity and dashboard for those identical results.
+            always_update=False,
         )
         all_providers = create_arcgis_providers(hass)
         all_providers[WelshWaterProvider.key] = WelshWaterProvider(hass)
