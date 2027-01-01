@@ -130,3 +130,43 @@ def test_geolocation_entity_replaces_unknown_name_with_site_reference():
     assert entity._attr_name == "SVT00304"
     assert entity.extra_state_attributes["site_name"] is None
     assert entity.extra_state_attributes["site_reference"] == "SVT00304"
+
+
+def test_manager_only_writes_geolocation_state_when_site_changes(hass):
+    """Unchanged sites do not generate redundant Home Assistant state writes."""
+    from custom_components.uk_storm_overflow.geo_location import (
+        OverflowGeolocationManager,
+    )
+    from custom_components.uk_storm_overflow.models import OverflowSite
+
+    def make_site(*, name="Works", latitude=52.5):
+        return OverflowSite(
+            site_id="severn_trent:SVT00304",
+            provider="Severn Trent Water",
+            status="active",
+            name=name,
+            latitude=latitude,
+            longitude=-2.7,
+        )
+
+    coordinator = MagicMock()
+    coordinator.data = {"sites": [make_site()]}
+    coordinator.async_add_listener.return_value = MagicMock()
+    added_entities = []
+
+    manager = OverflowGeolocationManager(
+        hass, coordinator, added_entities.extend
+    )
+    assert len(added_entities) == 1
+    entity = added_entities[0]
+    entity.async_write_ha_state = MagicMock()
+
+    # A fresh provider object with identical data must not trigger a state write.
+    coordinator.data = {"sites": [make_site()]}
+    manager._sync()
+    entity.async_write_ha_state.assert_not_called()
+
+    # A meaningful change must still be published.
+    coordinator.data = {"sites": [make_site(name="Updated Works")]}
+    manager._sync()
+    entity.async_write_ha_state.assert_called_once()
