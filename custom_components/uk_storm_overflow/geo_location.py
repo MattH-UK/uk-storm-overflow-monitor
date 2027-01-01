@@ -133,8 +133,21 @@ class OverflowGeolocationManager:
         for site_id, site in sites.items():
             if site_id in self.entities:
                 entity = self.entities[site_id]
+                previous_state = (
+                    entity._attr_name,
+                    entity._attr_latitude,
+                    entity._attr_longitude,
+                    entity._site_attributes.copy(),
+                )
                 entity.update_from_site(site)
-                entity.async_write_ha_state()
+                current_state = (
+                    entity._attr_name,
+                    entity._attr_latitude,
+                    entity._attr_longitude,
+                    entity._site_attributes,
+                )
+                if current_state != previous_state:
+                    entity.async_write_ha_state()
             else:
                 entity = OverflowGeolocationEvent(self.hass, site)
                 self.entities[site_id] = entity
