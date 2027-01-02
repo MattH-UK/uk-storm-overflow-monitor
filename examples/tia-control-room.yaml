@@ -1,8 +1,16 @@
-title: T.I.A. Control Room
-path: tia-control-room
-icon: mdi:water-alert
+title: UK Overflow Monitor
+path: uk-overflow-monitor
+icon: mdi:waves
 type: sections
 max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: markdown
+        content: >
+          # UK Overflow Monitor
+
+          **UK Storm Overflow Activity** · National monitoring and provider intelligence
 sections:
   - type: grid
     cards:
@@ -338,7 +346,7 @@ sections:
       - type: conditional
         conditions:
           - entity: input_select.water_company
-            state: Welsh Water
+            state: Dŵr Cymru Welsh Water
         card:
           type: custom:auto-entities
           card:
@@ -351,7 +359,7 @@ sections:
               - domain: geo_location
                 attributes:
                   status: active
-                  provider: Welsh Water
+                  provider: Dŵr Cymru Welsh Water
                 options:
                   label_mode: icon
                   color: red
